@@ -30,7 +30,7 @@ export const templates = {
   card: d => `<div class="frame t-${d.tier}">
     ${d.page ? `<div style="text-align:right;margin:-20px 0 0">${pager(d.page)}</div>` : ''}
     <div class="card" style="margin-top:20px">
-      <div class="photo"><span>ACTIVITY PHOTO · 3:2</span>${d.image ? `<img src="${esc(d.image)}" onerror="this.remove()">` : ''}</div>
+      <div class="photo"><span>ACTIVITY PHOTO · 3:2</span>${d.image ? `<img src="${esc(d.image)}" style="object-position:${esc(d.imagePosition ?? 'center')}" onerror="this.remove()">` : ''}</div>
       <div style="padding:44px 48px 50px">
         <span class="stamp">${d.tier}</span>
         <h1 class="disp" data-fit style="font-size:80px;margin:28px 0 22px">${esc(d.title)}</h1>
@@ -147,7 +147,8 @@ const sizeOf = kind => SIZES[kind] ?? [1080, 1350];
 
 // Shrinks [data-fit] text until the frame stops overflowing, so long titles never get clipped.
 const FIT = `<script>window.__fit=()=>{const f=document.querySelector('.frame');const els=[...document.querySelectorAll('[data-fit]')];
-for(let i=0;i<30&&f.scrollHeight>f.clientHeight+1;i++)els.forEach(e=>{e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*0.96)+'px'})}</script>`;
+for(let i=0;i<30&&f.scrollHeight>f.clientHeight+1;i++)els.forEach(e=>{e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*0.96)+'px'})};
+document.fonts.ready.then(()=>window.__fit())</script>`;
 
 export function page(kind, data, fonts) {
   const ff = `@font-face{font-family:Bri;src:url(${fonts.bri})}
