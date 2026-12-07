@@ -94,7 +94,11 @@ export function initStarterPack(root) {
 
     const resuming = resumeGate && s.started && !complete;
     root.classList.toggle('is-resuming', resuming);
-    root.classList.toggle('is-teaser', teaser && !s.started && !complete);
+    const showTeaser = teaser && !s.started && !complete;
+    root.classList.toggle('is-teaser', showTeaser);
+    // Ships hidden, so a stale or failed script leaves the plain card rather
+    // than an unstyled button on top of it.
+    $('[data-sp-open]').hidden = !showTeaser;
     labelEl.textContent = s.started && !resuming ? 'Starter pack' : 'Starter pack · 3 small things';
     const oneLeft = s.started && doneCount === 2 && !complete && !resuming;
     countEl.textContent = oneLeft ? 'One left.' : `${doneCount} of 3`;
