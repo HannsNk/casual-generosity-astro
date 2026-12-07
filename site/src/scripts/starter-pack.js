@@ -576,7 +576,8 @@ export function initStarterPack(root) {
       return !root.hidden && Boolean(s.completedAt);
     },
     focus() {
-      const target = s.completedAt ? $('[data-sp-signup-title]') : $('#sp-title');
+      const teaserBtn = $('[data-sp-open]');
+      const target = s.completedAt ? $('[data-sp-signup-title]') : !teaserBtn.hidden ? teaserBtn : card;
       target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
     },

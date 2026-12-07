@@ -193,15 +193,24 @@ a { color: inherit; }
    slot holds roughly a hero's height so the bands below don't jump. */
 .hero-slot { display: none; }
 .js .hero-slot { display: block; }
-.js .fold--fallback { display: none; }
 .hero-failed .hero-slot { display: none; }
-.hero-failed .fold--fallback { display: block; }
 .hero-slot.is-routing {
-  min-height: 640px;
+  min-height: 260px;
   border-bottom: var(--edge) solid var(--ink);
 }
+/* Static intro above the routed block; no rule under it, the block below
+   carries its own. Without JS there's no block, so the intro takes the rule. */
+.home-intro .wrap {
+  display: flex;
+  flex-direction: column;
+  padding-block: 1.25rem .25rem;
+}
+.home-intro .sp-new { align-self: flex-start; }
+.home-intro .sp-title { max-width: 18ch; }
+html:not(.js) .home-intro,
+.hero-failed .home-intro { border-bottom: var(--edge) solid var(--ink); padding-bottom: 2rem; }
 @media (min-width: 900px) {
-  .hero-slot.is-routing { min-height: 600px; }
+  .home-intro .wrap { padding-block: 4rem .5rem; }
 }
 .fold .wrap {
   display: flex;

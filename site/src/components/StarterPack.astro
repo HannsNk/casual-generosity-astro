@@ -23,17 +23,8 @@ const picks = pack.plan.activities
   .map((slug) => activities.find((a) => a.slug === slug))
   .filter((a): a is typeof activities[number] => Boolean(a));
 ---
-<section class="sp-hero" data-starter aria-labelledby="sp-title" hidden>
+<section class="sp-hero" data-starter aria-label="Starter pack" hidden>
   <div class="wrap sp-grid">
-    <div class="sp-intro">
-      <span class="sp-new" data-sp-new>Welcome to CasuallyGenerous</span>
-      <h1 id="sp-title" class="sp-title">Small, free, generous things to do with people you already know.</h1>
-      <p class="sp-deck">
-        Ideas to add to plans you're making anyway, from a five-minute thank-you
-        to a first aid course with friends. No account needed.
-      </p>
-    </div>
-
     <div class="sp-col">
       <!-- First visit, not started: one call to action instead of the full card. -->
       <button class="sp-teaser" type="button" data-sp-open hidden>
@@ -249,19 +240,10 @@ const picks = pack.plan.activities
 
   .sp-hero {
     border-bottom: var(--edge) solid var(--ink);
-    padding-block: .875rem clamp(2.5rem, 7vw, 6rem);
+    padding-block: 0 clamp(2.5rem, 7vw, 5rem);
   }
   .sp-grid { display: flex; flex-direction: column; }
-  @media (min-width: 900px) {
-    .sp-hero { padding-top: 4rem; }
-    .sp-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 520px;
-      gap: 4rem;
-      align-items: start;
-    }
-    .sp-intro { padding-top: .5rem; }
-  }
+  .sp-col { width: 100%; max-width: 560px; }
 
   .sp-sr {
     position: absolute;
@@ -274,7 +256,6 @@ const picks = pack.plan.activities
   }
 
   /* ---------- intro column ---------- */
-  .sp-intro { display: flex; flex-direction: column; }
   .sp-new {
     align-self: flex-start;
     font-family: var(--mono);
@@ -286,7 +267,6 @@ const picks = pack.plan.activities
     color: var(--paper);
     padding: 4px 8px;
   }
-  .sp-hero.is-returning .sp-new { display: none; }
   .sp-title {
     font-family: var(--display);
     font-weight: 800;
@@ -329,9 +309,6 @@ const picks = pack.plan.activities
   .sp-hero.is-signup-only { border-bottom: 0; padding-bottom: 1.5rem; }
 
   /* Finished: the celebration takes the whole hero. */
-  .sp-hero.is-complete .sp-intro { display: none; }
-  .sp-hero.is-complete .sp-grid { display: flex; }
-  .sp-hero.is-complete .sp-col { width: 100%; max-width: 560px; }
 
   /* ---------- the card ---------- */
   .sp-card {
