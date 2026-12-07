@@ -43,6 +43,7 @@ export function initStarterPack(root) {
   let advanceTimer = 0;
   let undoTimer = 0;
   let resumeGate = false; // L4: show the resume card until "Pick up where you left off"
+  let teaser = false; // first visit: one call to action until it's tapped
 
   const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const taskFor = (slot) => pack.tasks[s.slots[slot]];
@@ -93,6 +94,11 @@ export function initStarterPack(root) {
 
     const resuming = resumeGate && s.started && !complete;
     root.classList.toggle('is-resuming', resuming);
+    const showTeaser = teaser && !s.started && !complete;
+    root.classList.toggle('is-teaser', showTeaser);
+    // Ships hidden, so a stale or failed script leaves the plain card rather
+    // than an unstyled button on top of it.
+    $('[data-sp-open]').hidden = !showTeaser;
     labelEl.textContent = s.started && !resuming ? 'Starter pack' : 'Starter pack · 3 small things';
     const oneLeft = s.started && doneCount === 2 && !complete && !resuming;
     countEl.textContent = oneLeft ? 'One left.' : `${doneCount} of 3`;
@@ -181,8 +187,19 @@ export function initStarterPack(root) {
     announce(`${progressText(s.done.length)}.`);
   });
 
-  $('[data-sp-browse]').addEventListener('click', () => {
+  // The teaser goes straight into task 1: the pack's rows show all three.
+  $('[data-sp-open]').addEventListener('click', () => {
+    teaser = false;
+    $('[data-sp-start]').click();
+  });
+
+  // Scrolls to the activities on this page rather than leaving it.
+  $('[data-sp-browse]').addEventListener('click', (e) => {
     saveStarter({ dismissed: true });
+    const target = document.getElementById('browse');
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
   });
 
   // Opens the nav's existing sign-in panel. stopPropagation: the widget
@@ -543,6 +560,7 @@ export function initStarterPack(root) {
     show(mode, { returning = false } = {}) {
       s = loadStarter();
       resumeGate = mode === 'resume';
+      teaser = mode === 'intro' && !returning;
       root.classList.toggle('is-signup-only', mode === 'signup');
       root.classList.toggle('is-returning', returning || mode !== 'intro');
       active = s.started && !s.completedAt ? nextSlot() : null;
@@ -558,7 +576,8 @@ export function initStarterPack(root) {
       return !root.hidden && Boolean(s.completedAt);
     },
     focus() {
-      const target = s.completedAt ? $('[data-sp-signup-title]') : $('#sp-title');
+      const teaserBtn = $('[data-sp-open]');
+      const target = s.completedAt ? $('[data-sp-signup-title]') : !teaserBtn.hidden ? teaserBtn : card;
       target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
     },

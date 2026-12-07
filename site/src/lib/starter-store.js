@@ -9,7 +9,7 @@ const VISIT_KEY = 'cg.starter.visit';
 const defaults = () => ({
   v: 1,
   started: false,
-  slots: { 1: 'emergency-info', 2: 'first-aid-app', 3: 'send-a-plan' },
+  slots: { 1: 'thank-you', 2: 'first-aid-app', 3: 'send-a-plan' },
   done: [],
   skipped: [],
   completedAt: null,

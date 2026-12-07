@@ -193,15 +193,39 @@ a { color: inherit; }
    slot holds roughly a hero's height so the bands below don't jump. */
 .hero-slot { display: none; }
 .js .hero-slot { display: block; }
-.js .fold--fallback { display: none; }
 .hero-failed .hero-slot { display: none; }
-.hero-failed .fold--fallback { display: block; }
 .hero-slot.is-routing {
-  min-height: 640px;
+  min-height: 260px;
   border-bottom: var(--edge) solid var(--ink);
 }
+/* Static intro above the routed block; no rule under it, the block below
+   carries its own. Without JS there's no block, so the intro takes the rule. */
+.home-intro .wrap {
+  display: flex;
+  flex-direction: column;
+  padding-block: 1.25rem .25rem;
+}
+.home-intro .sp-new { align-self: flex-start; }
+.home-intro .sp-title { max-width: 18ch; }
+html:not(.js) .home-intro,
+.hero-failed .home-intro { border-bottom: var(--edge) solid var(--ink); padding-bottom: 2rem; }
 @media (min-width: 900px) {
-  .hero-slot.is-routing { min-height: 600px; }
+  .home-intro .wrap { padding-block: 4rem .5rem; }
+  /* Desktop, starter pack showing: intro on the left, pack on the right.
+     Other states (welcome back, Activity of the Week) stay full width below. */
+  .home-top:has(.sp-hero:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 520px;
+    column-gap: 4rem;
+    align-items: start;
+    padding-inline: max(var(--gutter), calc((100% - 1180px) / 2 + var(--gutter)));
+    padding-block: 4rem clamp(2.5rem, 7vw, 5rem);
+    border-bottom: var(--edge) solid var(--ink);
+  }
+  .home-top:has(.sp-hero:not([hidden])) .home-intro .wrap,
+  .home-top:has(.sp-hero:not([hidden])) .sp-hero .wrap { max-width: none; padding: 0; }
+  .home-top:has(.sp-hero:not([hidden])) .home-intro .wrap { padding-top: .5rem; }
+  .home-top:has(.sp-hero:not([hidden])) .sp-hero { border-bottom: 0; padding: 0; }
 }
 .fold .wrap {
   display: flex;
@@ -2424,7 +2448,7 @@ a { color: inherit; }
 
 /* In-page anchors (about.html#help, #contact, landing #help) land below
    the sticky nav instead of under it. */
-#help, #contact { scroll-margin-top: calc(var(--nav-h, 4rem) + 1rem); }
+#help, #contact, #browse { scroll-margin-top: calc(var(--nav-h, 4rem) + 1rem); }
 
 /* Touch screens: a +/− at the end of each row shows it opens, and the
    opened card drops its photo to stay compact. */

@@ -60,28 +60,31 @@ const latestNotes = (await getPublishedNotes()).slice(0, 3);
   title="CasuallyGenerous. Make your plans a little better."
   description="Doing a little good rarely takes a lot. Next time you make plans, add something generous to them."
 >
-  <!-- JS visitors get a hero picked by visitor state (scripts/landing.js);
-       .fold--fallback is the no-JS landing hero, hidden once JS is known to
-       run. Everything below the hero is the same in every state. -->
+  <!-- The intro is static and shows for every visitor, with or without JS.
+       Under it, JS visitors get a block picked by visitor state
+       (scripts/landing.js): the starter-pack call to action, "welcome back",
+       Activity of the Week or a plan nudge. -->
+  <div class="home-top">
+  <section class="home-intro" aria-labelledby="home-title">
+    <div class="wrap">
+      <span class="sp-new">Welcome to CasuallyGenerous</span>
+      <h1 id="home-title" class="sp-title">Small, free, generous things to do with people you already know.</h1>
+      <p class="sp-deck">
+        Ideas to add to plans you're making anyway, from a five-minute thank-you
+        to a first aid course with friends. No account needed.
+      </p>
+    </div>
+  </section>
   <div class="hero-slot is-routing" data-hero>
     <StarterNotices />
     <PlanNudge />
     <StarterPack />
     <ActivityOfTheWeek />
   </div>
-  <section class="fold fold--fallback">
-    <div class="wrap">
-      <p class="fold-eyebrow">Welcome to CasuallyGenerous</p>
-      <h1 class="fold-title">Make your plans a little better.</h1>
-      <p class="fold-deck">
-        Doing a little good rarely takes a lot. Next time you make plans, add
-        something generous to them.
-      </p>
-    </div>
-  </section>
+  </div>
 
   {bands.map((band, i) => (
-    <section class:list={['tier-band', `t-${band.key}`, i === 1 && 'tier-band--right']}>
+    <section id={i === 0 ? 'browse' : undefined} class:list={['tier-band', `t-${band.key}`, i === 1 && 'tier-band--right']}>
       <div class="tier-panel">
         <p class="tier-index">{band.index} · {band.key.toUpperCase()}</p>
         <h2 class="tier-headline">{band.headline}</h2>
@@ -148,7 +151,7 @@ const latestNotes = (await getPublishedNotes()).slice(0, 3);
 </script>
 
 <!-- Failsafe: if landing.js never routes (Firebase blocked, a script error),
-     show the plain no-JS hero instead of an empty reserved block. -->
+     drop the empty reserved block; the static intro above still shows. -->
 <script is:inline>
   setTimeout(function () {
     var h = document.querySelector('[data-hero]');

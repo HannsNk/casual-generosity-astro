@@ -23,19 +23,16 @@ const picks = pack.plan.activities
   .map((slug) => activities.find((a) => a.slug === slug))
   .filter((a): a is typeof activities[number] => Boolean(a));
 ---
-<section class="sp-hero" data-starter aria-labelledby="sp-title" hidden>
+<section class="sp-hero" data-starter aria-label="Starter pack" hidden>
   <div class="wrap sp-grid">
-    <div class="sp-intro">
-      <span class="sp-new" data-sp-new>New here</span>
-      <h1 id="sp-title" class="sp-title">Not sure where to start? Here are three small things.</h1>
-      <p class="sp-deck">
-        Small, free, generous things to do with people you already know.
-        <span class="sp-deck-wide">These three take about ten minutes, all from your phone.</span>
-        No account needed.
-      </p>
-    </div>
-
     <div class="sp-col">
+      <!-- First visit, not started: one call to action instead of the full card. -->
+      <button class="sp-teaser" type="button" data-sp-open hidden>
+        <span class="sp-teaser-label">Starter pack · 3 small things</span>
+        <span class="sp-teaser-title">Got 5 minutes to be generous from your phone right now?</span>
+        <span class="sp-teaser-go">Show me <span aria-hidden="true">→</span></span>
+      </button>
+
       <div class="sp-card" data-sp-card>
         <div class="sp-head">
           <div class="sp-head-row">
@@ -49,7 +46,7 @@ const picks = pack.plan.activities
 
         <!-- F1 / F9: not started -->
         <div class="sp-view-intro" data-sp-view="intro">
-          <h2 class="sp-prompt">Wondering how to get started? Take small actions now.</h2>
+          <h2 class="sp-prompt">Three small things to start with. About ten minutes, all from your phone.</h2>
           <ol class="sp-list">
             {intro.map((t, i) => (
               <li><span class="sp-num">{i + 1}</span><span class="sp-list-title">{t.listTitle}</span><span class="sp-min">{t.minutes} min</span></li>
@@ -126,7 +123,7 @@ const picks = pack.plan.activities
       </div>
 
       <div class="sp-after" data-sp-after>
-        <a class="sp-link" href={`${base}activities.html`} data-sp-browse>or just browse all activities →</a>
+        <a class="sp-link" href="#browse" data-sp-browse>or browse all activities&nbsp;<span aria-hidden="true">↓</span></a>
         <p class="sp-signin" data-sp-signin-wrap>Been here before? <button class="sp-link" type="button" data-sp-signin>Sign in</button></p>
       </div>
     </div>
@@ -243,19 +240,10 @@ const picks = pack.plan.activities
 
   .sp-hero {
     border-bottom: var(--edge) solid var(--ink);
-    padding-block: .875rem clamp(2.5rem, 7vw, 6rem);
+    padding-block: 0 clamp(2.5rem, 7vw, 5rem);
   }
   .sp-grid { display: flex; flex-direction: column; }
-  @media (min-width: 900px) {
-    .sp-hero { padding-top: 4rem; }
-    .sp-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 520px;
-      gap: 4rem;
-      align-items: start;
-    }
-    .sp-intro { padding-top: .5rem; }
-  }
+  .sp-col { width: 100%; max-width: 560px; }
 
   .sp-sr {
     position: absolute;
@@ -268,7 +256,6 @@ const picks = pack.plan.activities
   }
 
   /* ---------- intro column ---------- */
-  .sp-intro { display: flex; flex-direction: column; }
   .sp-new {
     align-self: flex-start;
     font-family: var(--mono);
@@ -280,7 +267,6 @@ const picks = pack.plan.activities
     color: var(--paper);
     padding: 4px 8px;
   }
-  .sp-hero.is-returning .sp-new { display: none; }
   .sp-title {
     font-family: var(--display);
     font-weight: 800;
@@ -323,9 +309,6 @@ const picks = pack.plan.activities
   .sp-hero.is-signup-only { border-bottom: 0; padding-bottom: 1.5rem; }
 
   /* Finished: the celebration takes the whole hero. */
-  .sp-hero.is-complete .sp-intro { display: none; }
-  .sp-hero.is-complete .sp-grid { display: flex; }
-  .sp-hero.is-complete .sp-col { width: 100%; max-width: 560px; }
 
   /* ---------- the card ---------- */
   .sp-card {
@@ -448,6 +431,55 @@ const picks = pack.plan.activities
     min-height: 44px;
     padding: 0 1rem;
     font-size: .8125rem;
+  }
+
+  /* ---------- teaser (first visit, not started) ---------- */
+  .sp-teaser { display: none; }
+  .sp-hero.is-teaser .sp-card { display: none; }
+  .sp-hero.is-teaser .sp-teaser {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .5rem;
+    width: calc(100% - 6px);
+    margin: 1rem 6px 0 0;
+    padding: 1.125rem 1.125rem 1rem;
+    background: var(--card);
+    color: var(--ink);
+    border: var(--edge) solid var(--ink);
+    box-shadow: 6px 6px 0 var(--pink);
+    text-align: left;
+    cursor: pointer;
+    transition: transform .14s ease, box-shadow .14s ease;
+  }
+  .sp-teaser:hover { transform: translate(3px, 3px); box-shadow: 3px 3px 0 var(--pink); }
+  .sp-teaser:active { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--pink); }
+  .sp-teaser:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .sp-teaser-label {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: .65625rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .sp-teaser-title { font-family: var(--display); font-weight: 700; font-size: 1.375rem; line-height: 1.15; }
+  .sp-teaser-go {
+    margin-top: .375rem;
+    padding: .625rem 1rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: .8125rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  @media (min-width: 900px) {
+    .sp-hero.is-teaser .sp-teaser { margin: 0 8px 0 0; padding: 1.5rem; box-shadow: 8px 8px 0 var(--pink); }
+    .sp-teaser-title { font-size: 1.75rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sp-teaser, .sp-teaser:hover, .sp-teaser:active { transition: none; transform: none; }
   }
 
   .sp-after { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin-top: .25rem; }
