@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import rehypeActivityCards from './src/lib/rehype-activity-cards.mjs';
 
 const SITE = 'https://casuallygenerous.com';
 
@@ -13,6 +14,9 @@ export default defineConfig({
   build: {
     format: 'file',
     inlineStylesheets: 'always',
+  },
+  markdown: {
+    rehypePlugins: [rehypeActivityCards],
   },
   image: {
     domains: ['images.pexels.com', 'images.unsplash.com'],

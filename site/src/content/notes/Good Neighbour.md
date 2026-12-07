@@ -3,8 +3,8 @@ title: "Being the neighbour people can actually ask"
 date: 2026-07-11
 description: "A letter, a dog walk, a cleared path. The small, unglamorous things that make you someone your street can actually turn to."
 featuredActivities:
-  - "write-to-a-neighbour-offering-your-help"
-  - "walk-a-neighbour-s-dog"
+  - "write-to-a-neighbour-offering-your-help-as-a-group"
+  - "walk-the-dog-of-the-neighbour-that-needs-it"
   - "clear-a-neighbour-s-path-or-garden"
   - "invite-a-neighbour-who-lives-alone-to-dinner"
   - "offer-standing-help-to-new-or-single-parents"

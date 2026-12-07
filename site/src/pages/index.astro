@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Card from '../components/Card.astro';
 import activities from '../data/activities.json';
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { getPublishedNotes } from '../lib/notes.js';
 
 const base = import.meta.env.BASE_URL;
 
@@ -49,9 +50,7 @@ const bands = TIERS.map((tier) => {
 });
 
 const dateFmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' });
-const latestNotes = (await getCollection('notes'))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
+const latestNotes = (await getPublishedNotes()).slice(0, 3);
 ---
 <Base
   title="CasuallyGenerous. Make your plans a little better."

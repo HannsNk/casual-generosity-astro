@@ -1,0 +1,7 @@
+{
+  "_comment": "Optional per-activity <title> and meta description, keyed by slug, for pages where the card title doesn't match what people search for. Anything not listed here uses the activity title and hook.",
+  "write-an-appreciation-email-to-an-old-teacher": {
+    "title": "How to write a thank-you email to an old teacher · CasuallyGenerous",
+    "description": "What to say in a thank-you email to a former teacher: name one specific thing, say what happened next, ask for nothing. Tips and a 20-minute plan."
+  }
+}
