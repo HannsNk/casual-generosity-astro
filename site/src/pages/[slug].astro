@@ -4,6 +4,7 @@ import activities from '../data/activities.json';
 import { Image } from 'astro:assets';
 import DoneButton from '../components/DoneButton.astro';
 import Card from '../components/Card.astro';
+import StarterEndCard from '../components/StarterEndCard.astro';
 import { resizePexelsUrl } from '../lib/pexels.js';
 import { getPublishedNotes } from '../lib/notes.js';
 import seoOverrides from '../data/seo-overrides.json';
@@ -77,6 +78,7 @@ const heroImage = resizePexelsUrl(a.image, 1200, 525);
 
     <div class="detail-masthead">
       <div class="detail-main">
+        <p class="via-plan" data-via-plan hidden>A friend picked this for you.</p>
         <span class="tier-label">{a.tier}</span>
         <h1>{a.title}</h1>
         <p class="detail-hook">{a.hook}</p>
@@ -171,6 +173,8 @@ const heroImage = resizePexelsUrl(a.image, 1200, 525);
         <a class="orglink" href={`${base}about.html#contact`}>Tell me</a>
       </p>
     </section>
+
+    <StarterEndCard />
 
     {relatedNotes.length > 0 && (
       <section class="notes-featured">

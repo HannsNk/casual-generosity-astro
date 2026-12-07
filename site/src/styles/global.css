@@ -188,6 +188,21 @@ a { color: inherit; }
 .fold {
   border-bottom: var(--edge) solid var(--ink);
 }
+
+/* JS-routed landing hero (scripts/landing.js). Until auth resolves, the
+   slot holds roughly a hero's height so the bands below don't jump. */
+.hero-slot { display: none; }
+.js .hero-slot { display: block; }
+.js .fold--fallback { display: none; }
+.hero-failed .hero-slot { display: none; }
+.hero-failed .fold--fallback { display: block; }
+.hero-slot.is-routing {
+  min-height: 640px;
+  border-bottom: var(--edge) solid var(--ink);
+}
+@media (min-width: 900px) {
+  .hero-slot.is-routing { min-height: 600px; }
+}
 .fold .wrap {
   display: flex;
   flex-direction: column;
@@ -469,7 +484,7 @@ a { color: inherit; }
   padding-bottom: 1px;
 }
 
-/* ---------- chip (shared: profile, onboarding, share window, auth widget,
+/* ---------- chip (shared: profile, starter pack, share window, auth widget,
    and the view-density toggle below — keep generic) ---------- */
 .chip {
   font-family: var(--mono);
@@ -2208,3 +2223,51 @@ a { color: inherit; }
   }
   .card:hover, .card:focus-visible { transform: none; }
 }
+
+/* ---------- starter pack end card (activity + notes pages) ---------- */
+/* Same misregistered-shadow device as cards; slides into it on hover. */
+.starter-endcard {
+  display: block;
+  max-width: 40rem;
+  margin-top: 3rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--card);
+  border: var(--edge) solid var(--ink);
+  box-shadow: 8px 8px 0 var(--tier, var(--ink));
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform .12s, box-shadow .12s;
+}
+.starter-endcard[hidden] { display: none; }
+.note .starter-endcard { clear: both; }
+.starter-endcard:hover,
+.starter-endcard:focus-visible {
+  transform: translate(6px, 6px);
+  box-shadow: 2px 2px 0 var(--tier, var(--ink));
+}
+.starter-endcard-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: .4rem;
+}
+.starter-endcard-text {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -.01em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .starter-endcard { transition: none; }
+}
+.via-plan {
+  font-family: var(--mono);
+  font-size: .72rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin: 0 0 .6rem;
+}
+.via-plan[hidden] { display: none; }
