@@ -194,6 +194,8 @@ a { color: inherit; }
 .hero-slot { display: none; }
 .js .hero-slot { display: block; }
 .js .fold--fallback { display: none; }
+.hero-failed .hero-slot { display: none; }
+.hero-failed .fold--fallback { display: block; }
 .hero-slot.is-routing {
   min-height: 640px;
   border-bottom: var(--edge) solid var(--ink);

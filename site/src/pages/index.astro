@@ -145,3 +145,12 @@ const latestNotes = (await getPublishedNotes()).slice(0, 3);
 <script>
   import '../scripts/landing.js';
 </script>
+
+<!-- Failsafe: if landing.js never routes (Firebase blocked, a script error),
+     show the plain no-JS hero instead of an empty reserved block. -->
+<script is:inline>
+  setTimeout(function () {
+    var h = document.querySelector('[data-hero]');
+    if (h && h.classList.contains('is-routing')) document.documentElement.classList.add('hero-failed');
+  }, 4000);
+</script>
