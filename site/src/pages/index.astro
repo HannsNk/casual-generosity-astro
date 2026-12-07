@@ -109,33 +109,33 @@ const latestNotes = (await getPublishedNotes()).slice(0, 3);
     </a>
   </section>
 
-  <section class="generous">
+  <section class="generous" id="help">
     <div class="wrap">
-      <p class="generous-eyebrow">Feeling generous toward this project?</p>
+      <span class="help-stamp">Help wanted</span>
+      <h2 class="help-title">This is a one-person side project. Want to help?</h2>
       <p class="generous-intro">
-        This is a small side project. If you want to help it grow, here's what
-        actually helps.
+        No money involved and no big commitment. Pick whatever fits the time and
+        skills you've got.
       </p>
       <div class="generous-grid">
         <div class="generous-item t-Spontaneous">
-          <p class="generous-item-label">Share it</p>
-          <p>
-            Pass the whole page along, or send someone the one activity that
-            made you think of them. That's how this spreads.
-          </p>
+          <p class="generous-item-label">Instagram and social</p>
+          <p>Make a post, a reel or a story, or help keep the account going. Canva skills welcome.</p>
+          <a href={`${base}about.html#help`}>Offer a hand →</a>
         </div>
         <div class="generous-item t-Planned">
-          <p class="generous-item-label">Send an idea or a correction</p>
-          <p>
-            Spotted something wrong, got a suggestion, or know an activity
-            that deserves a place here?
-          </p>
-          <a href={`${base}about.html`}>Get in touch →</a>
+          <p class="generous-item-label">Writing</p>
+          <p>Suggest an activity, fix one that's wrong, or write a note about something you've tried.</p>
+          <a href={`${base}about.html#help`}>Offer a hand →</a>
         </div>
         <div class="generous-item t-Committed">
-          <p class="generous-item-label">Help build it</p>
-          <p>Comfortable with code and see something that could work better?</p>
+          <p class="generous-item-label">Building the site</p>
+          <p>It's built in Astro and the code is open. Fixes, features and design help are all welcome.</p>
           <a href="https://github.com/HannsNk/casual-generosity-astro">It's on GitHub →</a>
+        </div>
+        <div class="generous-item">
+          <p class="generous-item-label">Share it</p>
+          <p>Send someone the one activity that made you think of them. That's how this spreads.</p>
         </div>
       </div>
     </div>

@@ -37,7 +37,17 @@ const base = import.meta.env.BASE_URL;
       </div>
 
       <section class="profile-favorites">
-        <h2>Saved</h2>
+        <h2>My generosity bucket list</h2>
+
+        <!-- The list as you'd write it on paper: things to do, then the
+             ones already done, ticked off. Filled in by the script below. -->
+        <div class="bucket-sheet" id="bucket-sheet" hidden>
+          <p class="bucket-sheet-title">Things I want to do for other people</p>
+          <ol class="bucket-items" id="bucket-items"></ol>
+          <p class="bucket-sheet-foot" id="bucket-sheet-foot"></p>
+        </div>
+
+        <h3 class="bucket-subhead" id="bucket-cards-head" hidden>Still to do</h3>
         <div class="grid" id="favorites-grid">
           {activities.map((a) => (
             <div class="fav-card" data-slug={a.slug} hidden>
@@ -46,7 +56,7 @@ const base = import.meta.env.BASE_URL;
           ))}
         </div>
         <p class="favorites-empty" id="favorites-empty" hidden>
-          Nothing saved yet. Tap the heart on any activity to add it here.
+          Your bucket list is empty. Tap the bucket on any activity to add it here.
         </p>
       </section>
 
@@ -88,6 +98,56 @@ const base = import.meta.env.BASE_URL;
   const favCards = [...document.querySelectorAll<HTMLElement>('.fav-card')];
   const favEmpty = document.getElementById('favorites-empty') as HTMLElement;
 
+  // ---------- bucket list sheet ----------
+
+  const sheet = document.getElementById('bucket-sheet') as HTMLElement;
+  const sheetItems = document.getElementById('bucket-items') as HTMLOListElement;
+  const sheetFoot = document.getElementById('bucket-sheet-foot') as HTMLElement;
+  const cardsHead = document.getElementById('bucket-cards-head') as HTMLElement;
+  // Title and URL per slug, read once from the server-rendered cards.
+  const titleBySlug = new Map(favCards.map((c) => [
+    c.dataset.slug ?? '',
+    {
+      title: c.querySelector('.card-link')?.getAttribute('aria-label') ?? '',
+      url: c.querySelector('.card-link')?.getAttribute('href') ?? '#',
+    },
+  ]));
+
+  let toDo: string[] = [];
+  let doneSlugs: string[] = [];
+
+  const renderSheet = () => {
+    const rows = [
+      ...toDo.map((slug) => ({ slug, done: false })),
+      ...doneSlugs.map((slug) => ({ slug, done: true })),
+    ].filter((r) => titleBySlug.has(r.slug));
+    sheetItems.replaceChildren(...rows.map(({ slug, done }) => {
+      const { title, url } = titleBySlug.get(slug)!;
+      const li = document.createElement('li');
+      li.className = done ? 'bucket-item is-done' : 'bucket-item';
+      const box = document.createElement('span');
+      box.className = 'bucket-box';
+      box.setAttribute('aria-hidden', 'true');
+      if (done) box.textContent = '✓';
+      const a = document.createElement('a');
+      a.href = url;
+      a.textContent = title;
+      li.append(box, a);
+      if (done) {
+        const sr = document.createElement('span');
+        sr.className = 'is-sr';
+        sr.textContent = ' (done)';
+        li.append(sr);
+      }
+      return li;
+    }));
+    sheet.hidden = rows.length === 0;
+    cardsHead.hidden = toDo.length === 0;
+    sheetFoot.textContent = rows.length
+      ? `${doneSlugs.length} of ${rows.length} done`
+      : '';
+  };
+
   onFavoritesChange((slugs: Set<string>) => {
     let shown = 0;
     favCards.forEach((card) => {
@@ -95,7 +155,9 @@ const base = import.meta.env.BASE_URL;
       card.hidden = !ok;
       if (ok) shown++;
     });
-    favEmpty.hidden = shown !== 0;
+    favEmpty.hidden = shown !== 0 || doneSlugs.length !== 0;
+    toDo = [...slugs];
+    renderSheet();
   });
 
   signOutBtn.addEventListener('click', () => signOut(auth));
@@ -180,6 +242,8 @@ const base = import.meta.env.BASE_URL;
     });
 
     doneEmpty.hidden = records.length !== 0;
+    doneSlugs = records.map((r) => r.slug);
+    renderSheet();
   };
 
   onAuthStateChanged(auth, (user) => {

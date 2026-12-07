@@ -250,7 +250,7 @@ const applyCardStats = (stats) => {
     const { saveCount } = stats.get(slug) ?? { saveCount: 0 };
     countEl.textContent = String(saveCount);
     countEl.hidden = saveCount === 0;
-    btn.setAttribute('aria-label', `${btn.classList.contains('is-fav') ? 'Saved' : 'Save'}, ${saveCount} saved`);
+    btn.setAttribute('aria-label', `${btn.classList.contains('is-fav') ? 'On your bucket list' : 'Add to bucket list'}, on ${saveCount} ${saveCount === 1 ? 'list' : 'lists'}`);
   });
   document.querySelectorAll('[data-done]').forEach((btn) => {
     const countEl = btn.querySelector('[data-stat-done]');
@@ -278,7 +278,7 @@ const applyDetailStats = (stats) => {
     const { saveCount } = stats.get(slug) ?? { saveCount: 0 };
     const isYours = isFavoritedLocal(slug);
     tallySavesEl.querySelector('.tally-figure').textContent = String(saveCount);
-    tallySavesEl.querySelector('.tally-label').textContent = isYours ? 'saved, incl. you' : 'saved';
+    tallySavesEl.querySelector('.tally-label').textContent = isYours ? 'on lists, incl. yours' : 'on lists';
     tallySavesEl.classList.toggle('is-yours', isYours);
     tallySavesEl.hidden = saveCount === 0;
   }

@@ -444,23 +444,53 @@ a { color: inherit; }
 .generous-intro {
   max-width: 52ch;
   font-family: var(--body);
-  font-size: .92rem;
+  font-size: 1.05rem;
   line-height: 1.55;
   color: var(--ink-soft);
   margin: 0 0 1.75rem;
 }
+.help-stamp {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--paper);
+  padding: .35em .7em;
+  margin-bottom: 1rem;
+}
+.help-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  line-height: 1.08;
+  letter-spacing: -.025em;
+  max-width: 22ch;
+  margin: 0 0 .75rem;
+}
 .generous-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
 }
-@media (max-width: 640px) {
-  .generous-grid { grid-template-columns: 1fr; gap: 1rem; }
+@media (max-width: 900px) {
+  .generous-grid { grid-template-columns: repeat(2, 1fr); }
 }
+@media (max-width: 560px) {
+  .generous-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+}
+/* Same misregistered-shadow device as cards. */
 .generous-item {
-  border-left: 3px solid var(--tier);
-  padding: .15rem 0 .15rem 1rem;
+  --tier: var(--ink-soft);
+  background: var(--card);
+  border: var(--edge) solid var(--ink);
+  box-shadow: 6px 6px 0 var(--tier);
+  padding: 1rem 1.1rem 1.1rem;
 }
+.generous-item.t-Spontaneous { --tier: var(--pink); }
+.generous-item.t-Planned { --tier: var(--blue); }
+.generous-item.t-Committed { --tier: var(--green); }
 .generous-item-label {
   font-family: var(--mono);
   font-size: .78rem;
@@ -2271,3 +2301,97 @@ a { color: inherit; }
   margin: 0 0 .6rem;
 }
 .via-plan[hidden] { display: none; }
+
+/* ---------- bucket list sheet (profile page; rows built in JS, so global) ---------- */
+/* Bucket list sheet: a ruled card like a list written on paper. */
+.bucket-sheet {
+  max-width: 34rem;
+  margin: 1rem 0 2.5rem;
+  padding: 1.5rem 1.75rem 1.25rem;
+  background-color: var(--card);
+  background-image: repeating-linear-gradient(
+    to bottom, transparent 0, transparent calc(2.4rem - 1px), var(--rule) calc(2.4rem - 1px), var(--rule) 2.4rem
+  );
+  background-position: 0 4.1rem;
+  border: var(--edge) solid var(--ink);
+  box-shadow: 8px 8px 0 var(--tier);
+}
+.bucket-sheet-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -.015em;
+  line-height: 1.15;
+  margin: 0 0 .9rem;
+}
+.bucket-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: bucket;
+}
+.bucket-item {
+  counter-increment: bucket;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 2.4rem;
+  font-family: var(--body);
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+.bucket-item::before {
+  content: counter(bucket, decimal-leading-zero);
+  font-family: var(--mono);
+  font-size: .68rem;
+  color: var(--ink-soft);
+  min-width: 1.4rem;
+}
+.bucket-item a { color: inherit; text-decoration: none; }
+.bucket-item a:hover { text-decoration: underline; text-decoration-color: var(--tier); }
+.bucket-box {
+  flex-shrink: 0;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 2px solid var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: .8rem;
+  line-height: 1;
+}
+.bucket-item.is-done .bucket-box { background: var(--tier); border-color: var(--tier); color: #fff; }
+.bucket-item.is-done a {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+  text-decoration-color: var(--tier);
+  text-decoration-thickness: 2px;
+}
+.bucket-sheet-foot {
+  margin: .9rem 0 0;
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.bucket-subhead {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: .68rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 1rem;
+}
+.bucket-sheet[hidden], .bucket-subhead[hidden] { display: none; }
+.bucket-items .is-sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+
+/* In-page anchors (about.html#help, #contact, landing #help) land below
+   the sticky nav instead of under it. */
+#help, #contact { scroll-margin-top: calc(var(--nav-h, 4rem) + 1rem); }
