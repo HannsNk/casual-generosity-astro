@@ -2448,20 +2448,27 @@ a { color: inherit; }
   gap: .6rem;
   margin-left: auto;
 }
+/* Same height as the Sign in chip beside it, so the two read as a pair. */
 .sitenav-ig {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.1rem;
-  height: 2.1rem;
+  width: 25px;
+  height: 25px;
   border: 2px solid var(--ink);
   color: var(--ink);
   background: var(--card);
-  box-shadow: 3px 3px 0 var(--pink);
-  transition: transform .12s, box-shadow .12s;
+  transition: background .12s, color .12s;
 }
+.sitenav-ig svg { width: 14px; height: 14px; }
 .sitenav-ig:hover,
-.sitenav-ig:focus-visible { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--pink); }
+.sitenav-ig:focus-visible { background: var(--ink); color: var(--paper); }
+/* Narrow screens: wordmark, Instagram and Sign in share the top row and the
+   links get a full row of their own, instead of Sign in wrapping alone. */
+@media (max-width: 760px) {
+  .sitenav-inner { row-gap: .6rem; }
+  .sitenav-links { order: 3; flex-basis: 100%; }
+}
 .foot-ig {
   display: inline-flex;
   align-items: center;
