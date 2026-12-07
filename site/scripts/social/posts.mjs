@@ -1,0 +1,106 @@
+// Shared by generate.mjs, preview.mjs and new.mjs.
+//
+// Each post is one Markdown file in scripts/social/posts/: YAML frontmatter holds
+// everything that appears on the slides, the body is the Instagram caption.
+// Post files are self-contained — title, hook and image are copied from
+// activities.json when the post is created, so edits here never touch the site
+// and later Airtable changes never silently change a scheduled post.
+
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { parse, stringify } from 'yaml';
+
+export const POSTS_DIR = 'scripts/social/posts';
+export const DEFAULT_TAGS = ['#CasuallyGenerous'];
+export const CAPTION_LIMIT = 2200;
+export const HASHTAG_LIMIT = 30;
+
+const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
+
+export async function loadPosts(dir = POSTS_DIR) {
+  const files = (await fs.readdir(dir)).filter(f => f.endsWith('.md')).sort();
+  const posts = [];
+  for (const file of files) {
+    const raw = await fs.readFile(path.join(dir, file), 'utf8');
+    const m = raw.match(FRONTMATTER);
+    if (!m) throw new Error(`${file}: missing --- frontmatter --- block`);
+    let data;
+    try {
+      data = parse(m[1]) ?? {};
+    } catch (err) {
+      throw new Error(`${file}: ${err.message}`);
+    }
+    const post = { ...data, date: String(data.date ?? ''), time: String(data.time ?? ''), caption: m[2].trim(), file };
+    post.day = weekday(post.date);
+    // Output folder, e.g. 2026-10-27_carousel_<slug>. Posts without a slug (roundups etc.) use the file name.
+    const name = file.replace(/\.md$/, '').replace(/^\d{4}-\d{2}-\d{2}_/, '').replace(new RegExp(`^${post.type}_`), '');
+    post.folder = `${post.date}_${post.type}_${post.slug ?? name}`;
+    posts.push(post);
+  }
+  return posts.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+}
+
+export function serialize(data, caption = '') {
+  return `---\n${stringify(data, { lineWidth: 0 })}---\n\n${caption.trim()}\n`;
+}
+
+const weekday = date => (/^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' }) : '?');
+
+// Ask Pexels' CDN for a right-sized crop; leave other URLs untouched.
+// Non-URL values are local files relative to the posts folder; `local` maps them to something the page can load.
+export const imageSrc = (image, local) => {
+  if (!image) return '';
+  if (/^https?:\/\//.test(image)) return image.includes('images.pexels.com') ? `${image.split('?')[0]}?auto=compress&cs=tinysrgb&w=1000&h=667&fit=crop` : image;
+  return local(image);
+};
+
+// Turn one post into an ordered list of [templateKind, data] slides.
+export function slidesFor(p, local) {
+  const photo = { image: imageSrc(p.image, local), imagePosition: p.imagePosition };
+  if (p.type === 'card') {
+    return [['card', { tier: p.tier, title: p.title, hook: p.hook, ...photo }]];
+  }
+  if (p.type === 'carousel') {
+    const n = 5, pg = i => `${i}/${n}`;
+    return [
+      ['hook', { tier: p.tier, kicker: p.kicker, text: p.headline }],
+      ['card', { tier: p.tier, title: p.title, hook: p.hook, ...photo, page: pg(2) }],
+      ['steps', { tier: p.tier, title: p.title, steps: p.steps ?? [], page: pg(3) }],
+      ['why', { tier: p.tier, text: p.why, page: pg(4) }],
+      ['cta', { tier: p.tier, page: pg(5) }],
+    ];
+  }
+  if (p.type === 'instead') {
+    return [['instead', { tier: p.tier, x: p.x, y: p.y, note: p.note }]];
+  }
+  if (p.type === 'roundup') {
+    return [['roundup', { kicker: p.kicker, title: p.title, items: p.items ?? [] }]];
+  }
+  if (p.type === 'intro') {
+    const n = 4, pg = i => `${i}/${n}`;
+    return [['introCover', {}], ['introPlans', { items: p.items ?? [], page: pg(2) }], ['introTiers', { page: pg(3) }], ['introCta', { page: pg(4) }]];
+  }
+  if (p.type === 'stories') {
+    return [...(p.frames ?? []).map(f => ['story', f]), ...(p.covers ?? []).map(c => ['cover', c])];
+  }
+  throw new Error(`${p.file}: unknown post type "${p.type}"`);
+}
+
+// Skips any tag the caption already uses inline, so #CasuallyGenerous never appears twice.
+export const tagsFor = p => [...DEFAULT_TAGS, ...(p.tags ?? [])].filter(t => !p.caption.includes(t)).join(' ');
+export const captionText = p => `${p.caption}\n\n${tagsFor(p)}`.trim();
+
+// Things worth fixing before a post goes out. Shown in the preview, printed by generate.
+export function problems(p) {
+  const out = [];
+  const text = JSON.stringify(p);
+  if (/TODO/.test(text)) out.push('Still has TODO placeholders');
+  if (['card', 'carousel'].includes(p.type) && !p.image) out.push('No image');
+  if (p.type !== 'stories' && !p.caption) out.push('No caption');
+  const cap = captionText(p);
+  if (cap.length > CAPTION_LIMIT) out.push(`Caption is ${cap.length} characters (Instagram max ${CAPTION_LIMIT})`);
+  const tags = cap.match(/#\w+/g) ?? [];
+  if (tags.length > HASHTAG_LIMIT) out.push(`${tags.length} hashtags (Instagram max ${HASHTAG_LIMIT})`);
+  if (p.day === '?') out.push(`Date "${p.date}" isn't YYYY-MM-DD`);
+  return out;
+}

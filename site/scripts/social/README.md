@@ -1,0 +1,47 @@
+# Instagram posts
+
+Each post is one file in [`posts/`](posts/). The YAML frontmatter holds everything on the slides, and the text below it is the caption. To change a post, edit its file. Nothing is pulled from Airtable or `activities.json` when the PNGs are rendered.
+
+## Workflow
+
+```sh
+npm run fetch-activities                                     # 0. refresh activities.json from Airtable (the committed copy is stale)
+npm run social:new -- card <activity-slug> 2026-12-01        # 1. create a post, pre-filled from the activity
+npm run social:preview                                       # 2. open http://localhost:4400, edit the file, save → page reloads
+npm run social -- --only=2026-12-01                          # 3. render PNGs + caption.txt into social-out/
+```
+
+The preview page has a **Render PNGs** button for each post, so you can skip step 3. It also flags anything left to fix: `TODO` placeholders, missing images, and captions over Instagram's 2,200-character or 30-hashtag limits.
+
+`npm run social` with no `--only` renders every post. `social-out/schedule.md` always lists every post.
+
+## Post types
+
+`social:new` supports `card`, `carousel`, `instead` and `roundup`. For a roundup, pass comma-separated slugs and a `--name`:
+
+```sh
+npm run social:new -- roundup slug-one,slug-two,slug-three 2026-12-05 --name=cold-weekend
+```
+
+| Type | Slides | Fields |
+|---|---|---|
+| `card` | 1 | `tier` `title` `hook` `image` |
+| `carousel` | 5: cover, card, steps, why, CTA | `kicker` + `headline` (cover), `title` `hook` `image` (card), `steps` (list), `why` |
+| `instead` | 1 | `x` (the plan people already have), `y` (what to add), `note` |
+| `roundup` | 1 | `kicker` `title` `items` (list of `tier` + `title`) |
+| `intro` | 4 | `items` (list of `tier` `title` `hook`) |
+| `stories` | frames + highlight covers | `frames`, `covers` |
+
+Every post also has `date`, `time` and `label` (used in the schedule). It can also have `tags` (extra hashtags; `#CasuallyGenerous` is always added unless the caption already has it). `tier` is `Spontaneous`, `Planned` or `Committed`, and it sets the colour.
+
+## Images
+
+`image` can be either:
+- a URL: Pexels links get cropped to size automatically.
+- a local file path relative to `posts/`, e.g. `images/park.jpg`. Put the file in `posts/images/`.
+
+Photos fill a 3:2 box. If the crop cuts off the important part, set `imagePosition` using CSS [`object-position`](https://developer.mozilla.org/docs/Web/CSS/object-position) values: `top`, `bottom`, `center 30%`, `left center`, and so on.
+
+## Changing the design
+
+Slide layouts are in [`templates.mjs`](templates.mjs). The preview reloads when you save that file too.
