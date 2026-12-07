@@ -5,6 +5,7 @@ Each post is one file in [`posts/`](posts/). The YAML frontmatter holds everythi
 ## Workflow
 
 ```sh
+npm run fetch-activities                                     # 0. refresh activities.json from Airtable (the committed copy is stale)
 npm run social:new -- card <activity-slug> 2026-12-01        # 1. create a post, pre-filled from the activity
 npm run social:preview                                       # 2. open http://localhost:4400, edit the file, save → page reloads
 npm run social -- --only=2026-12-01                          # 3. render PNGs + caption.txt into social-out/
