@@ -2239,6 +2239,7 @@ a { color: inherit; }
   transition: transform .12s, box-shadow .12s;
 }
 .starter-endcard[hidden] { display: none; }
+.note .starter-endcard { clear: both; }
 .starter-endcard:hover,
 .starter-endcard:focus-visible {
   transform: translate(6px, 6px);
