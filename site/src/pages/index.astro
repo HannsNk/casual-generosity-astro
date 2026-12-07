@@ -81,7 +81,7 @@ const latestNotes = (await getPublishedNotes()).slice(0, 3);
   </section>
 
   {bands.map((band, i) => (
-    <section class:list={['tier-band', `t-${band.key}`, i === 1 && 'tier-band--right']}>
+    <section id={i === 0 ? 'browse' : undefined} class:list={['tier-band', `t-${band.key}`, i === 1 && 'tier-band--right']}>
       <div class="tier-panel">
         <p class="tier-index">{band.index} · {band.key.toUpperCase()}</p>
         <h2 class="tier-headline">{band.headline}</h2>

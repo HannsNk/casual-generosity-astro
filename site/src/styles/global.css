@@ -2424,7 +2424,7 @@ a { color: inherit; }
 
 /* In-page anchors (about.html#help, #contact, landing #help) land below
    the sticky nav instead of under it. */
-#help, #contact { scroll-margin-top: calc(var(--nav-h, 4rem) + 1rem); }
+#help, #contact, #browse { scroll-margin-top: calc(var(--nav-h, 4rem) + 1rem); }
 
 /* Touch screens: a +/− at the end of each row shows it opens, and the
    opened card drops its photo to stay compact. */
