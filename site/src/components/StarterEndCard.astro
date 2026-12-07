@@ -1,0 +1,14 @@
+---
+// End-of-page nudge toward the starter pack for signed-out visitors
+// (docs/starter-pack-build-brief.md §5). Hidden by default; the script
+// shows it only when there's no signed-in user and the pack isn't finished.
+const base = import.meta.env.BASE_URL;
+---
+<a class="starter-endcard" href={base} data-starter-endcard hidden>
+  <span class="starter-endcard-label">Starter pack</span>
+  <span class="starter-endcard-text" data-starter-endcard-text>New here? Three small things to start with →</span>
+</a>
+
+<script>
+  import '../scripts/starter-endcard.js';
+</script>

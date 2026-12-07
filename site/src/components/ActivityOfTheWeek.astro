@@ -18,8 +18,12 @@ const all = activities as Activity[];
 
 // Fallback rotation and Surprise Me both draw from activities with photos,
 // sorted by slug so the weekly fallback is deterministic.
-const withImages = all.filter((a) => a.image).sort((a, b) => a.slug.localeCompare(b.slug));
-const pool = withImages.length ? withImages : [...all].sort((a, b) => a.slug.localeCompare(b.slug));
+// The weekly pick should be something anyone could do this week, so the pool
+// prefers free, non-Committed activities and widens only if that's empty.
+const bySlug = (a: Activity, b: Activity) => a.slug.localeCompare(b.slug);
+const withImages = all.filter((a) => a.image).sort(bySlug);
+const easy = withImages.filter((a) => a.tier !== 'Committed' && a.cost.includes('Free'));
+const pool = easy.length ? easy : withImages.length ? withImages : [...all].sort(bySlug);
 
 // Also embed anything scheduled via Featured Week, and the starter pack's
 // plan suggestions (the member hero's "did you do it yet?" nudge needs them).

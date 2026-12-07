@@ -2065,3 +2065,50 @@ a { color: inherit; }
   }
   .card:hover, .card:focus-visible { transform: none; }
 }
+
+/* ---------- starter pack end card (activity + notes pages) ---------- */
+/* Same misregistered-shadow device as cards; slides into it on hover. */
+.starter-endcard {
+  display: block;
+  max-width: 40rem;
+  margin-top: 3rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--card);
+  border: var(--edge) solid var(--ink);
+  box-shadow: 8px 8px 0 var(--tier, var(--ink));
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform .12s, box-shadow .12s;
+}
+.starter-endcard[hidden] { display: none; }
+.starter-endcard:hover,
+.starter-endcard:focus-visible {
+  transform: translate(6px, 6px);
+  box-shadow: 2px 2px 0 var(--tier, var(--ink));
+}
+.starter-endcard-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: .4rem;
+}
+.starter-endcard-text {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -.01em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .starter-endcard { transition: none; }
+}
+.via-plan {
+  font-family: var(--mono);
+  font-size: .72rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin: 0 0 .6rem;
+}
+.via-plan[hidden] { display: none; }
