@@ -56,5 +56,3 @@ These need a little coordinating. Message the group chat today and pick a date b
 Christmas already gives us the hard part: time off, people together, and a reason to think about others. Studies of generosity suggest that spending time or money on other people tends to feel better than spending it on ourselves, though the effect is modest and varies a lot between people. What helps most is doing it together. A plan made with someone is far more likely to happen than a good intention made alone.
 
 So pick one idea from this list. Then send it to the person you'd do it with, today, before the diaries fill up.
-
-Here are the activities from this post, with step-by-step instructions on each page:
