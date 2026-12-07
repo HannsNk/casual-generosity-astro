@@ -1,10 +1,24 @@
 {
   "slots": {
-    "1": { "default": "emergency-info", "swaps": ["thank-you", "local-review"] },
-    "2": { "default": "first-aid-app", "swaps": ["thank-you", "local-review"] },
-    "3": { "default": "send-a-plan", "swaps": [] }
+    "1": {
+      "default": "thank-you",
+      "swaps": [
+        "emergency-info",
+        "local-review"
+      ]
+    },
+    "2": {
+      "default": "first-aid-app",
+      "swaps": [
+        "emergency-info",
+        "local-review"
+      ]
+    },
+    "3": {
+      "default": "send-a-plan",
+      "swaps": []
+    }
   },
-
   "tasks": {
     "emergency-info": {
       "title": "Set Up Your Phone's Emergency Info",
@@ -30,7 +44,6 @@
       "receipt": "Emergency info set up",
       "outcome": "you're easier to help"
     },
-
     "first-aid-app": {
       "title": "Download A First Aid App",
       "listTitle": "Get a first aid app",
@@ -48,7 +61,6 @@
       "receipt": "First aid app on your phone",
       "outcome": "you're ready to help someone else"
     },
-
     "thank-you": {
       "title": "Send A Specific Thank-You To Someone",
       "listTitle": "Send a specific thank-you",
@@ -67,7 +79,6 @@
       "receipt": "Sent a specific thank-you",
       "outcome": "someone's having a better day"
     },
-
     "local-review": {
       "title": "Leave A Real Review For A Small Local Business",
       "listTitle": "Review a small local business",
@@ -84,7 +95,6 @@
       "receipt": "Reviewed a small local business",
       "outcome": "a small business is easier to find"
     },
-
     "send-a-plan": {
       "title": "Pick An Activity And Send It To One Person",
       "listTitle": "Send one plan to one person",
@@ -93,7 +103,6 @@
       "button": "Done — I sent it"
     }
   },
-
   "plan": {
     "activities": [
       "learn-basic-sign-language",
