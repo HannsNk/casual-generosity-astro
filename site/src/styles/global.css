@@ -211,6 +211,21 @@ html:not(.js) .home-intro,
 .hero-failed .home-intro { border-bottom: var(--edge) solid var(--ink); padding-bottom: 2rem; }
 @media (min-width: 900px) {
   .home-intro .wrap { padding-block: 4rem .5rem; }
+  /* Desktop, starter pack showing: intro on the left, pack on the right.
+     Other states (welcome back, Activity of the Week) stay full width below. */
+  .home-top:has(.sp-hero:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 520px;
+    column-gap: 4rem;
+    align-items: start;
+    padding-inline: max(var(--gutter), calc((100% - 1180px) / 2 + var(--gutter)));
+    padding-block: 4rem clamp(2.5rem, 7vw, 5rem);
+    border-bottom: var(--edge) solid var(--ink);
+  }
+  .home-top:has(.sp-hero:not([hidden])) .home-intro .wrap,
+  .home-top:has(.sp-hero:not([hidden])) .sp-hero .wrap { max-width: none; padding: 0; }
+  .home-top:has(.sp-hero:not([hidden])) .home-intro .wrap { padding-top: .5rem; }
+  .home-top:has(.sp-hero:not([hidden])) .sp-hero { border-bottom: 0; padding: 0; }
 }
 .fold .wrap {
   display: flex;

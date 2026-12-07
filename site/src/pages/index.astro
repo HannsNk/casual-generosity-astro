@@ -64,6 +64,7 @@ const latestNotes = (await getPublishedNotes()).slice(0, 3);
        Under it, JS visitors get a block picked by visitor state
        (scripts/landing.js): the starter-pack call to action, "welcome back",
        Activity of the Week or a plan nudge. -->
+  <div class="home-top">
   <section class="home-intro" aria-labelledby="home-title">
     <div class="wrap">
       <span class="sp-new">Welcome to CasuallyGenerous</span>
@@ -79,6 +80,7 @@ const latestNotes = (await getPublishedNotes()).slice(0, 3);
     <PlanNudge />
     <StarterPack />
     <ActivityOfTheWeek />
+  </div>
   </div>
 
   {bands.map((band, i) => (
