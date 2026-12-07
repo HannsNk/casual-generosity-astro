@@ -101,6 +101,7 @@ const isCurrent = (match: string) =>
           Don't photograph people who haven't agreed to it.
         </p>
         <p>
+          <a href={`${base}about.html#help`}><strong>Help wanted</strong></a> ·
           <a href={`${base}about.html#contact`}>Send feedback or an idea</a> ·
           <a href={`${base}privacy.html`}>Privacy</a> ·
           <a href={`${base}resources.html`}>Bigger ways to help</a>
@@ -162,7 +163,7 @@ const isCurrent = (match: string) =>
 </script>
 
 <script>
-  // Delegated handler for every [data-fav] heart button on the page (cards
+  // Delegated handler for every [data-fav] bucket-list button on the page (cards
   // and the detail page's "want to do" button alike), backed by the shared
   // in-memory favorites set in lib/favorites.js. toggleFavorite() updates
   // that set (and notifies onFavoritesChange subscribers, i.e. this script)
@@ -175,7 +176,7 @@ const isCurrent = (match: string) =>
     btn.classList.toggle('is-fav', active);
     btn.setAttribute('aria-pressed', String(active));
     const label = btn.querySelector('.fav-label');
-    if (label) label.textContent = active ? 'Saved' : 'Save';
+    if (label) label.textContent = active ? 'On my list' : 'Add to list';
   };
 
   onFavoritesChange((slugs: Set<string>) => {
@@ -188,7 +189,7 @@ const isCurrent = (match: string) =>
   // pattern as the share button's "Copied!" tooltip above.
   const favHintTimers = new WeakMap<HTMLButtonElement, number>();
   const flashSavedHint = (btn: HTMLButtonElement) => {
-    btn.dataset.feedback = 'Saved! See it in your profile';
+    btn.dataset.feedback = 'Added to your bucket list';
     btn.classList.add('fav-hint');
     const prev = favHintTimers.get(btn);
     if (prev) window.clearTimeout(prev);

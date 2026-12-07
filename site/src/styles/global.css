@@ -444,23 +444,53 @@ a { color: inherit; }
 .generous-intro {
   max-width: 52ch;
   font-family: var(--body);
-  font-size: .92rem;
+  font-size: 1.05rem;
   line-height: 1.55;
   color: var(--ink-soft);
   margin: 0 0 1.75rem;
 }
+.help-stamp {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--paper);
+  padding: .35em .7em;
+  margin-bottom: 1rem;
+}
+.help-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  line-height: 1.08;
+  letter-spacing: -.025em;
+  max-width: 22ch;
+  margin: 0 0 .75rem;
+}
 .generous-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
 }
-@media (max-width: 640px) {
-  .generous-grid { grid-template-columns: 1fr; gap: 1rem; }
+@media (max-width: 900px) {
+  .generous-grid { grid-template-columns: repeat(2, 1fr); }
 }
+@media (max-width: 560px) {
+  .generous-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+}
+/* Same misregistered-shadow device as cards. */
 .generous-item {
-  border-left: 3px solid var(--tier);
-  padding: .15rem 0 .15rem 1rem;
+  --tier: var(--ink-soft);
+  background: var(--card);
+  border: var(--edge) solid var(--ink);
+  box-shadow: 6px 6px 0 var(--tier);
+  padding: 1rem 1.1rem 1.1rem;
 }
+.generous-item.t-Spontaneous { --tier: var(--pink); }
+.generous-item.t-Planned { --tier: var(--blue); }
+.generous-item.t-Committed { --tier: var(--green); }
 .generous-item-label {
   font-family: var(--mono);
   font-size: .78rem;
@@ -2271,3 +2301,142 @@ a { color: inherit; }
   margin: 0 0 .6rem;
 }
 .via-plan[hidden] { display: none; }
+
+/* ---------- bucket list sheet (profile page; rows built in JS, so global) ---------- */
+/* A ruled card like a list written on paper. Wide screens with a mouse get a
+   preview column beside it; touch screens open the card under the row. */
+.bucket-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 36rem);
+  gap: 2.5rem;
+  align-items: start;
+  margin: 1rem 0 2.5rem;
+}
+.bucket-layout[hidden] { display: none; }
+@media (hover: hover) and (min-width: 900px) {
+  .bucket-layout { grid-template-columns: minmax(0, 36rem) minmax(0, 20rem); gap: 3.5rem; }
+  .bucket-preview { position: sticky; top: calc(var(--nav-h, 4rem) + 1.5rem); }
+}
+.bucket-sheet {
+  background: var(--card);
+  border: var(--edge) solid var(--ink);
+  box-shadow: 8px 8px 0 var(--tier);
+  padding: 1.5rem 0 1.1rem;
+}
+.bucket-sheet-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -.015em;
+  line-height: 1.15;
+  margin: 0;
+  padding: 0 1.5rem 1rem;
+  border-bottom: 2px solid var(--ink);
+}
+.bucket-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: bucket;
+}
+.bucket-item {
+  counter-increment: bucket;
+  border-bottom: 1px solid var(--rule);
+}
+.bucket-row {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: .55rem 1.5rem;
+  background: none;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  font-family: var(--body);
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--ink);
+  cursor: pointer;
+}
+.bucket-row::before {
+  content: counter(bucket, decimal-leading-zero);
+  font-family: var(--mono);
+  font-size: .68rem;
+  color: var(--ink-soft);
+  min-width: 1.3rem;
+}
+.bucket-row:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+.bucket-item.is-active { background: var(--paper); }
+.bucket-item.is-active .bucket-label {
+  text-decoration: underline;
+  text-decoration-color: var(--tier);
+  text-decoration-thickness: 2px;
+  text-underline-offset: .2em;
+}
+.bucket-box {
+  position: relative;
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--ink);
+}
+.bucket-item.is-done .bucket-box { background: var(--tier); border-color: var(--tier); }
+/* The tick: an L rotated into place, centred in the box. */
+.bucket-item.is-done .bucket-box::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: .3rem;
+  height: .58rem;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.bucket-item.is-done .bucket-label {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.bucket-sheet-foot {
+  margin: 0;
+  padding: .9rem 1.5rem 0;
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+/* Touch screens: the opened card sits under its row. */
+.bucket-item > .fav-card { padding: .25rem 1.5rem 1.25rem; }
+.bucket-items .is-sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .bucket-sheet-title { padding-inline: 1rem; font-size: 1.2rem; }
+  .bucket-row { padding-inline: 1rem; font-size: 1.05rem; }
+  .bucket-item > .fav-card { padding-inline: 1rem; }
+  .bucket-sheet-foot { padding-inline: 1rem; }
+}
+
+/* In-page anchors (about.html#help, #contact, landing #help) land below
+   the sticky nav instead of under it. */
+#help, #contact { scroll-margin-top: calc(var(--nav-h, 4rem) + 1rem); }
+
+/* Touch screens: a +/− at the end of each row shows it opens, and the
+   opened card drops its photo to stay compact. */
+@media not ((hover: hover) and (min-width: 900px)) {
+  .bucket-row::after {
+    content: '+';
+    margin-left: auto;
+    padding-left: .5rem;
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+  }
+  .bucket-item.is-active .bucket-row::after { content: '−'; }
+  .bucket-item .card-img { display: none; }
+}
