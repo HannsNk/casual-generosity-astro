@@ -9,13 +9,17 @@ featuredActivities:
   - "throw-a-thank-you-party-for-someone-who-deserves-one"
 ---
 
-A good thank-you email to a former teacher does three things. It names one specific thing they did, it tells them what happened to you afterwards, and it asks for nothing back. Four or five sentences is enough. Below is how to find them, what to write, and three examples you can adapt.
+I was not a good student, and unfortunately not somebody that showed much appreciation towards their teachers. Now, many years after graduating I have learned in how many ways my teachers have shaped me and which of them made a huge effort to support me and get through to me. I have a number of teachers in my family and every one of them says the same: I'm sure your teacher would love to know that you feel this way about them today.
 
 Teaching is one of the few jobs where the results show up years later, somewhere the teacher never sees. Most of them never find out which lesson stuck or which offhand comment changed someone's direction. Your email fills in that gap.
 
+A good thank-you email to a former teacher does three things. It mentions one specific thing they did, it tells them what happened to you afterwards, and it asks for nothing back. Four or five sentences is enough. Below is how to find them, what to write, and three examples you can adapt.
+
+And this doesn't just mean your teachers at school. You might also want to send an appreciation letter to an old dance instructor, football coach, guitar teacher, someone that helped you with your homework, or whoever else may have inspired you when you were younger and may not be aware.
+
 ## Why it's worth the ten minutes
 
-In a 2018 study, psychologists Amit Kumar and Nicholas Epley asked people to write gratitude letters and then guess how the recipient would feel. The writers consistently underestimated how surprised and pleased the recipients would be, and overestimated how awkward it would feel. The study wasn't about teachers specifically, but the pattern fits: the part that stops most of us is the worry that it will be weird. It usually isn't.
+In a 2018 study, psychologists Amit Kumar and Nicholas Epley asked people to write gratitude letters and then guess how the recipient would feel. The writers consistently underestimated how surprised and pleased the recipients would be, and overestimated how awkward it would feel. The study wasn't about teachers specifically, but the pattern fits here as well: the part that stops most of us is the worry that it will be weird. It usually isn't.
 
 ## How to find a teacher years later
 
@@ -26,9 +30,11 @@ In a 2018 study, psychologists Amit Kumar and Nicholas Epley asked people to wri
 
 ## What to write
 
-**1. Remind them who you are.** Your name, the school, the subject and roughly when. They taught hundreds of people, so make it easy.
+**1. Remind them who you are.** Your name, the school, the subject and roughly when. They taught hundreds of people, so make it easy (although you'd be surprised about how well teachers remember their students).
 
 **2. Name one specific thing.** Skip the general praise. "You were a great teacher" is kind. "You told me my essay was lazy and that I could do better, and I still think about that" is the line they'll remember. One moment is stronger than a list.
+
+For me it was my English teacher who would, regardless of my low effort to do well in his class, always connect with me on topics I liked, including football and music, to build rapport. He showed genuine interest in me as a person and never once gave me the feeling that I was not good enough. It really helped motivate me to participate more in his class, but also gave me confidence beyond his class only.
 
 **3. Say what happened next.** Where you ended up, what you do now, how that moment shows up in your life. This is the part they never get to see.
 
@@ -55,7 +61,7 @@ Change the details, keep the structure.
 
 **For a university lecturer**
 
-> Subject: Statistics, 2015: a belated thank-you
+> Subject: Statistics, 2015: a belated thank-you  
 >
 > Dear Dr Evans,
 >

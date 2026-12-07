@@ -1,7 +1,7 @@
 ---
 title: "12 generous things to do at Christmas with family and friends"
 date: 2026-12-09
-description: "Small, generous things to add to the Christmas plans you already have. Most take under an hour, most are free, and all work with the people you're already seeing."
+description: "Small, generous things to add to your Christmas plans. Most take under an hour, are free, and all work with the people you're already seeing - your family, your freinds, your neighbours, even your colleagues."
 featuredActivities:
   - "invite-a-neighbour-who-lives-alone-to-dinner"
   - "write-cards-to-people-who-won-t-expect-one"
@@ -13,19 +13,17 @@ featuredActivities:
   - "do-a-home-energy-audit-together"
 ---
 
-The easiest generous things to do at Christmas are the ones that fit into plans you already have. You're going to be around a table, on a sofa or on a walk with family and friends anyway. Add one small thing to that time and someone else's Christmas gets better too. Most of the ideas below are free, and most take under an hour.
-
-I've grouped them the same way as everything else on this site: things you can do today, things that need a date in the diary, and one or two to carry into the new year.
+The easiest generous things to do at Christmas are the ones that fit into plans you already made. You're going to be around a table, on a sofa or on a walk with family and friends anyway. Add one small thing to that time and someone else's Christmas gets better too. Most of the ideas below are free, and take under an hour.
 
 ## Do it today
 
 These need nothing booked and nothing arranged. Pick one for the next evening you're all in the same room.
 
-**1. Write cards to people who won't expect one.** Make an evening of it with whoever you live with. Write to the friend you haven't spoken to since summer, the neighbour who took in your parcels, or the teacher who got you through exams. Personal post has become rare, which is exactly why a handwritten card tends to get kept on a shelf for weeks. If you want to go further, ring a local care home and ask whether residents would welcome cards. [Write cards to people who won't expect one](/write-cards-to-people-who-won-t-expect-one.html)
+**1. Write cards to people who won't expect one.** Make an evening of it with whoever you live with. Write to the friend you haven't spoken to since summer, the neighbour who took in your packages, or the teacher who got you through exams. Personal post has become rare, which is exactly why a handwritten card tends to get kept on a shelf for weeks. If you want to go further, ring a local care home and ask whether residents would welcome cards. [Write cards to people who won't expect one](/write-cards-to-people-who-won-t-expect-one.html)
 
 **2. Email a company to praise one of their staff.** December is the busiest month of the year for delivery drivers, shop staff and anyone on a helpline. Complaints get escalated. Compliments almost never get sent. A short email with a name, a date and one specific thing they did often reaches the person and their manager. It takes ten minutes and you can do it from the sofa together. [Email a company to praise one of their staff](/email-a-company-to-praise-one-of-their-staff.html)
 
-**3. Write to the teacher who changed something for you.** The Christmas break is when people look back on the year, and often further. Most teachers never find out which lessons landed. Tell one of them, specifically. [Write an appreciation email to an old teacher](/write-an-appreciation-email-to-an-old-teacher.html)
+**3. Write to the teacher who changed something for you.** This is my personal all-time favourite. The Christmas break is when people look back on the year, and often further. Most teachers never find out which lessons connected with their students, especially years or even decades later. Tell one of them, specifically. [Write an appreciation email to an old teacher](/write-an-appreciation-email-to-an-old-teacher.html)
 
 **4. Clear a neighbour's path when you do your own.** If it snows or ices over, you'll be outside with a shovel anyway. Do the next-door path too, especially for anyone older or less steady on their feet. Falls on icy paths are a real risk in later life, and ten extra minutes removes one. [Clear a neighbour's path or garden](/clear-a-neighbour-s-path-or-garden.html)
 
@@ -53,6 +51,6 @@ These need a little coordinating. Message the group chat today and pick a date b
 
 ## Why small things work at Christmas
 
-Christmas already gives us the hard part: time off, people together, and a reason to think about others. Studies of generosity suggest that spending time or money on other people tends to feel better than spending it on ourselves, though the effect is modest and varies a lot between people. What helps most is doing it together. A plan made with someone is far more likely to happen than a good intention made alone.
+Christmas already gives us the hard part: time off, people together, and a reason to think about others. Studies of generosity suggest that spending time or money on other people tends to feel better than spending it on ourselves. What helps most is doing it together. A plan made with someone is far more likely to happen than a good intention made alone.
 
 So pick one idea from this list. Then send it to the person you'd do it with, today, before the diaries fill up.
