@@ -70,6 +70,15 @@ export function slidesFor(p, local) {
       ['cta', { tier: p.tier, page: pg(5) }],
     ];
   }
+  if (p.type === 'list') {
+    // Cover, one slide per item, closing card. Instagram allows up to 20 slides, so up to 18 items.
+    const items = p.items ?? [], n = items.length + 2, pg = i => `${i}/${n}`;
+    return [
+      ['hook', { tier: p.tier, kicker: p.kicker, text: p.headline }],
+      ...items.map((it, i) => ['listItem', { list: p.list, footRight: p.itemFoot, big: it.big ?? i + 1, ...it, tier: it.tier ?? p.tier, page: pg(i + 2) }]),
+      ['cta', { tier: p.tier, ...(p.cta ?? {}), page: pg(n) }],
+    ];
+  }
   if (p.type === 'instead') {
     return [['instead', { tier: p.tier, x: p.x, y: p.y, note: p.note }]];
   }
@@ -101,6 +110,7 @@ export function problems(p) {
   if (cap.length > CAPTION_LIMIT) out.push(`Caption is ${cap.length} characters (Instagram max ${CAPTION_LIMIT})`);
   const tags = cap.match(/#\w+/g) ?? [];
   if (tags.length > HASHTAG_LIMIT) out.push(`${tags.length} hashtags (Instagram max ${HASHTAG_LIMIT})`);
+  if (p.type === 'list' && (p.items ?? []).length > 18) out.push(`${p.items.length} items: Instagram carousels max out at 20 slides (18 items + cover + closing card)`);
   if (p.day === '?') out.push(`Date "${p.date}" isn't YYYY-MM-DD`);
   return out;
 }

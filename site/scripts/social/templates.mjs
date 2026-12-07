@@ -61,9 +61,21 @@ export const templates = {
   cta: d => `<div class="frame t-${d.tier}">
     <div style="text-align:right">${pager(d.page)}</div>
     <div class="card" style="margin:auto 0;padding:70px 60px">
-      <h2 class="disp" style="font-size:96px">Send this to the person you'd do it with.</h2>
-      <p style="font-size:40px;line-height:1.3;margin-top:36px;color:var(--ink-soft)">Then pick a day. More ideas like this at the link in bio. Most of them are free.</p>
-    </div>${foot('casuallygenerous.com')}</div>`,
+      <h2 class="disp" data-fit style="font-size:96px">${esc(d.title ?? "Send this to the person you'd do it with.")}</h2>
+      <p data-fit style="font-size:40px;line-height:1.3;margin-top:36px;color:var(--ink-soft)">${esc(d.body ?? 'Then pick a day. More ideas like this at the link in bio. Most of them are free.')}</p>
+    </div>${foot(d.footRight ?? 'casuallygenerous.com')}</div>`,
+
+  // One idea from a list post (Notes round-ups, help wanted). Big number or label with a riso offset, then the card.
+  listItem: d => `<div class="frame t-${d.tier}">
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:40px"><span class="mono" style="font-size:26px;color:var(--ink-soft)">${esc(d.list)}</span>${pager(d.page)}</div>
+    <div class="disp" style="font-size:${String(d.big).length > 2 ? 250 : 340}px;line-height:.8;letter-spacing:0;margin-top:50px;text-shadow:14px 14px 0 var(--tier)">${esc(d.big)}</div>
+    <div class="card" style="margin:auto 0 40px;padding:50px 54px 56px">
+      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><span class="stamp">${esc(d.stamp ?? d.tier)}</span>${d.label ? `<span class="mono" style="font-size:24px;color:var(--ink-soft)">${esc(d.label)}</span>` : ''}</div>
+      <h1 class="disp" data-fit style="font-size:84px;margin:30px 0 26px">${esc(d.title)}</h1>
+      ${d.quote
+        ? `<p data-fit style="font-size:38px;line-height:1.36;font-style:italic;white-space:pre-line;border-left:var(--edge) solid var(--tier);padding-left:30px">${esc(d.text)}</p>`
+        : `<p data-fit style="font-size:42px;line-height:1.32;color:var(--ink-soft)">${esc(d.text)}</p>`}
+    </div>${foot(d.footRight ?? 'Save it for later').replace('class="foot"', 'class="foot" style="margin-top:0;padding-top:0"')}</div>`,
 
   // Takes a plan people already have (x) and adds one generous thing to it (y)
   instead: d => `<div class="frame t-${d.tier}">
@@ -140,6 +152,7 @@ const ICONS = {
   arrow: '<path d="M14 50h66M56 24l26 26-26 26"/>',
   check: '<path d="M16 52l22 22 46-48"/>',
   plus: '<path d="M50 14v72M14 50h72"/>',
+  envelope: '<path d="M12 24h76v52H12zM20 32l30 22 30-22"/>',
 };
 
 export const SIZES = { story: [1080, 1920], cover: [1080, 1920] };

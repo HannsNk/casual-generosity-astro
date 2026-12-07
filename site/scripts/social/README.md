@@ -17,6 +17,8 @@ The preview page has a **Render PNGs** button for each post, so you can skip ste
 
 ## Post types
 
+`list` posts (Notes round-ups, help wanted) are written by hand: copy one of the December `*_list_*.md` files. `big` is the large number or word on each slide (defaults to 1, 2, 3…), `stamp` replaces the tier label, and `quote: true` sets `text` as an italic quote.
+
 `social:new` supports `card`, `carousel`, `instead` and `roundup`. For a roundup, pass comma-separated slugs and a `--name`:
 
 ```sh
@@ -29,6 +31,7 @@ npm run social:new -- roundup slug-one,slug-two,slug-three 2026-12-05 --name=col
 | `carousel` | 5: cover, card, steps, why, CTA | `kicker` + `headline` (cover), `title` `hook` `image` (card), `steps` (list), `why` |
 | `instead` | 1 | `x` (the plan people already have), `y` (what to add), `note` |
 | `roundup` | 1 | `kicker` `title` `items` (list of `tier` + `title`) |
+| `list` | cover + 1 per item + closing card (max 18 items) | `kicker` + `headline` (cover), `list` (small label on each slide), `items` (list of `title` `text`, optional `tier` `label` `stamp` `big` `quote`), `cta` (`title` `body` `footRight`), `itemFoot` |
 | `intro` | 4 | `items` (list of `tier` `title` `hook`) |
 | `stories` | frames + highlight covers | `frames`, `covers` |
 
