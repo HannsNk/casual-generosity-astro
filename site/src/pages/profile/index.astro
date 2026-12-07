@@ -53,12 +53,7 @@ const base = import.meta.env.BASE_URL;
             {activities.map((a) => (
               <div class="fav-card" data-slug={a.slug} hidden>
                 <Card a={a} compact />
-              </div>
-            ))}
-            {activities.map((a) => (
-              <div class="done-card" data-slug={a.slug} hidden>
-                <Card a={a} compact />
-                <div class="done-meta">
+                <div class="done-meta" data-done-meta hidden>
                   <p class="done-date" data-done-date></p>
                   <p class="done-highlight" data-done-highlight hidden></p>
                   <div class="done-tags" data-done-tags></div>
@@ -115,15 +110,20 @@ const base = import.meta.env.BASE_URL;
   let doneSlugs: string[] = [];
   let active: string | null = null;
 
-  const cardFor = (slug: string) => (doneSlugs.includes(slug)
-    ? document.querySelector<HTMLElement>(`.done-card[data-slug="${CSS.escape(slug)}"]`)
-    : favCardBySlug.get(slug)) ?? null;
+  // One card per activity serves both to-do and done rows; the done-only
+  // details (date, highlight) under it show for done rows.
+  const cardFor = (slug: string) => {
+    const card = favCardBySlug.get(slug) ?? null;
+    const meta = card?.querySelector<HTMLElement>('[data-done-meta]');
+    if (meta) meta.hidden = !doneSlugs.includes(slug);
+    return card;
+  };
 
   const select = (slug: string | null) => {
     active = slug;
     // Park every card back in the preview pool, hidden.
-    preview.querySelectorAll<HTMLElement>('.fav-card, .done-card').forEach((c) => { c.hidden = true; });
-    sheetItems.querySelectorAll<HTMLElement>('.fav-card, .done-card').forEach((c) => {
+    preview.querySelectorAll<HTMLElement>('.fav-card').forEach((c) => { c.hidden = true; });
+    sheetItems.querySelectorAll<HTMLElement>('.fav-card').forEach((c) => {
       c.hidden = true;
       preview.append(c);
     });
@@ -210,16 +210,13 @@ const base = import.meta.env.BASE_URL;
 
   // ---------- done activities ----------
 
-  const doneCards = [...document.querySelectorAll<HTMLElement>('.done-card')];
-  const doneCardBySlug = new Map(doneCards.map((c) => [c.dataset.slug ?? '', c]));
+  const doneCardBySlug = favCardBySlug;
 
   const doneDateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
   type DoneRecord = { slug: string; doneAt: Date; highlight: string; withWho: string; reaction: string };
 
   const loadDone = async (uid: string) => {
-    doneCards.forEach((card) => { card.hidden = true; });
-
     let records: DoneRecord[] = [];
     try {
       const [interactionsSnap, detailsSnap] = await Promise.all([
@@ -307,7 +304,7 @@ const base = import.meta.env.BASE_URL;
     } else {
       contentEl.hidden = true;
       signedOutEl.hidden = false;
-      doneCards.forEach((card) => { card.hidden = true; });
+      favCards.forEach((card) => { card.hidden = true; });
     }
   });
 </script>
@@ -390,14 +387,12 @@ const base = import.meta.env.BASE_URL;
      that's .fav-card here, not the .card inside it — without this the .card
      boxes stay only as tall as their own content, so titles/descriptions of
      differing length leave cards visibly mismatched in height. */
-  .fav-card { display: flex; }
+  .fav-card { display: flex; flex-direction: column; }
   .fav-card[hidden] { display: none; }
   .fav-card .card { width: 100%; }
+  .done-meta[hidden] { display: none; }
 
 
-  .done-card { display: flex; flex-direction: column; }
-  .done-card[hidden] { display: none; }
-  .done-card .card { width: 100%; }
 
   .done-meta {
     padding: .75rem 1rem 0;
