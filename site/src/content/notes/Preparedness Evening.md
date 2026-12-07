@@ -7,7 +7,7 @@ featuredActivities:
   - "learn-the-warning-signs-of-a-stroke"
   - "learn-how-to-help-someone-having-a-seizure"
   - "download-first-aid-apps-before-you-need-them"
-  - "register-to-be-an-organ-donor"
+  - "register-as-an-organ-donor"
   - "put-a-first-aid-kit-in-your-car-and-backpack"
   - "do-a-first-aid-course-together"
 ---

@@ -3,22 +3,55 @@ import Base from '../layouts/Base.astro';
 import activities from '../data/activities.json';
 import { Image } from 'astro:assets';
 import DoneButton from '../components/DoneButton.astro';
+import Card from '../components/Card.astro';
 import { resizePexelsUrl } from '../lib/pexels.js';
+import { getPublishedNotes } from '../lib/notes.js';
+import seoOverrides from '../data/seo-overrides.json';
 
 export function getStaticPaths() {
   return activities.map((a) => ({ params: { slug: a.slug }, props: { a } }));
 }
 
 const { a } = Astro.props;
+const base = import.meta.env.BASE_URL;
+
+const seo = seoOverrides[a.slug] ?? {};
+const pageTitle = seo.title ?? `${a.title} · CasuallyGenerous`;
+const pageDescription = seo.description ?? a.hook;
+
+// Notes that feature this activity, newest first: a longer read for anyone
+// who landed here from search.
+const relatedNotes = (await getPublishedNotes())
+  .filter((post) => (post.data.featuredActivities ?? []).includes(a.slug))
+  .slice(0, 2);
+
+// A next step for visitors who arrive on a single activity: up to three
+// others that share the most tags, same tier breaking ties.
+const moreLikeThis = activities
+  .filter((o) => o.slug !== a.slug)
+  .map((o) => ({
+    o,
+    score: o.tags.filter((t) => a.tags.includes(t)).length * 2 + (o.tier === a.tier ? 1 : 0),
+  }))
+  .filter(({ score }) => score >= 2)
+  .sort((x, y) => y.score - x.score || x.o.title.localeCompare(y.o.title))
+  .slice(0, 3)
+  .map(({ o }) => o);
 
 // Instructions arrive as plain text: blank lines separate blocks, and a block
-// whose lines all begin with "- " is a list.
-const blocks = a.instructions.split(/\n\s*\n/).map((raw) => {
+// whose lines all begin with "- " is a list. A block that opens with one
+// lead-in line followed by "- " lines ("What to write:" then bullets) renders
+// as a paragraph plus a list, rather than one run-on paragraph.
+type Block = { type: 'p'; text: string } | { type: 'ul'; items: string[] };
+const blocks: Block[] = a.instructions.split(/\n\s*\n/).flatMap((raw): Block[] => {
   const lines = raw.split('\n').map((l) => l.trim()).filter(Boolean);
-  const isList = lines.length > 0 && lines.every((l) => l.startsWith('- '));
-  return isList
-    ? { type: 'ul' as const, items: lines.map((l) => l.slice(2)) }
-    : { type: 'p' as const, text: lines.join(' ') };
+  const isItem = (l: string) => l.startsWith('- ');
+  const toList = (ls: string[]): Block => ({ type: 'ul', items: ls.map((l) => l.slice(2)) });
+  if (lines.length > 0 && lines.every(isItem)) return [toList(lines)];
+  if (lines.length > 1 && !isItem(lines[0]) && lines.slice(1).every(isItem)) {
+    return [{ type: 'p', text: lines[0] }, toList(lines.slice(1))];
+  }
+  return [{ type: 'p', text: lines.join(' ') }];
 });
 
 const href = a.link && !a.link.startsWith('Search:')
@@ -33,7 +66,7 @@ const shareText = `Thought you'd like this: ${a.title}. ${a.hook}`;
 // at a reasonable max width instead of naively 2x-ing the fluid size.
 const heroImage = resizePexelsUrl(a.image, 1200, 525);
 ---
-<Base title={`${a.title} · CasuallyGenerous`} description={a.hook} image={a.image || undefined}>
+<Base title={pageTitle} description={pageDescription} image={a.image || undefined}>
   <div class={`wrap detail t-${a.tier}`}>
     
     {a.image && <Image class="hero" src={heroImage} inferSize alt="" />}
@@ -132,6 +165,39 @@ const heroImage = resizePexelsUrl(a.image, 1200, 525);
           <a href={`${import.meta.env.BASE_URL}activities.html?tags=${encodeURIComponent(t)}`}>{t}</a>
         ))}
       </div>
+
+      <p class="detail-feedback">
+        Tried this, or spotted something that's wrong or missing?
+        <a class="orglink" href={`${base}about.html#contact`}>Tell me</a>
+      </p>
     </section>
+
+    {relatedNotes.length > 0 && (
+      <section class="notes-featured">
+        <h2>Read more</h2>
+        <ul class="notes-index">
+          {relatedNotes.map((post) => (
+            <li class="notes-index-item">
+              <a href={`${base}notes/${post.id}.html`}>
+                <h2>{post.data.title}</h2>
+                {post.data.description && <p>{post.data.description}</p>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {moreLikeThis.length > 0 && (
+      <section class="notes-featured">
+        <h2>More like this</h2>
+        <div class="grid">
+          {moreLikeThis.map((o) => <Card a={o} />)}
+        </div>
+        <p class="more-all">
+          <a class="orglink" href={`${base}activities.html`}>Browse all activities →</a>
+        </p>
+      </section>
+    )}
   </div>
 </Base>

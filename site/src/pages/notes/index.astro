@@ -1,12 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getCollection } from 'astro:content';
+import { getPublishedNotes } from '../../lib/notes.js';
 
 const base = import.meta.env.BASE_URL;
 
-const posts = (await getCollection('notes')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
+const posts = await getPublishedNotes();
 
 const dateFmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' });
 ---

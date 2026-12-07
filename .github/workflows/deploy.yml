@@ -2,6 +2,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Daily rebuild so notes dated in the future go live on their date, and
+  # Airtable edits reach the site without a code push. 06:15 UTC.
+  schedule:
+    - cron: '15 6 * * *'
   workflow_dispatch:
 
 permissions:
