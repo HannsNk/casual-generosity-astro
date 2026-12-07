@@ -32,6 +32,7 @@ npm run social:new -- roundup slug-one,slug-two,slug-three 2026-12-05 --name=col
 | `instead` | 1 | `x` (the plan people already have), `y` (what to add), `note` |
 | `roundup` | 1 | `kicker` `title` `items` (list of `tier` + `title`) |
 | `list` | cover + 1 per item + closing card (max 18 items) | `kicker` + `headline` (cover), `list` (small label on each slide), `items` (list of `title` `text`, optional `tier` `label` `stamp` `big` `quote`), `cta` (`title` `body` `footRight`), `itemFoot` |
+| `notice` | 1 | `tier` `stamp` `title` `body` `items` (list of short lines) `cta` `footRight` |
 | `intro` | 4 | `items` (list of `tier` `title` `hook`) |
 | `stories` | frames + highlight covers | `frames`, `covers` |
 

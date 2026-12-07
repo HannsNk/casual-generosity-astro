@@ -21,6 +21,8 @@ body{background:var(--paper);color:var(--ink);font-family:News;overflow:hidden;p
 .rule{height:var(--edge);background:var(--ink)}
 `;
 
+const plusList = (items, size) => items.map(it => `<div style="display:flex;gap:24px;padding:${size * 0.42}px 0;border-top:3px solid var(--ink)">
+      <span class="disp" style="font-size:${size * 1.2}px;line-height:.9;color:var(--tier)">+</span><p data-fit style="font-size:${size}px;line-height:1.25">${esc(it)}</p></div>`).join('');
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const foot = (right = 'Link in bio →') => `<div class="foot"><b>CasuallyGenerous</b><span class="mono">${esc(right)}</span></div>`;
 const pager = p => (p ? `<span class="pager">${esc(p)}</span>` : '');
@@ -126,11 +128,21 @@ export const templates = {
       <p style="font-size:40px;line-height:1.3;margin-top:36px;color:var(--ink-soft)">Browse all activities at casuallygenerous.com (link in bio). Did one? Tag <b style="font-family:Mono;font-weight:700;color:var(--ink)">#CasuallyGenerous</b> and we'll share it.</p>
     </div>${foot('casuallygenerous.com')}</div>`,
 
+  // Single-slide notice (e.g. help wanted): headline, intro, a + list, and a call to action on a card.
+  notice: d => `<div class="frame t-${d.tier}">
+    <div style="display:flex;justify-content:space-between;align-items:start"><span class="stamp">${esc(d.stamp)}</span></div>
+    <h1 class="disp" data-fit style="font-size:150px;margin:48px 0 30px">${esc(d.title)}</h1>
+    ${d.body ? `<p data-fit style="font-size:44px;line-height:1.3;margin-bottom:30px">${esc(d.body)}</p>` : ''}
+    ${plusList(d.items ?? [], 40)}
+    ${d.cta ? `<div class="card" style="margin-top:auto;padding:36px 44px"><p class="disp" data-fit style="font-size:76px">${esc(d.cta)}</p></div>` : ''}
+    ${foot(d.footRight ?? '').replace('class="foot"', 'class="foot" style="margin-top:0;padding-top:46px"')}</div>`,
+
   // ---------- Story frames 1080×1920 (content kept clear of the top/bottom app UI) ----------
   story: d => `<div class="frame t-${d.tier ?? 'Spontaneous'}" style="padding:300px 90px 380px">
     <div style="display:flex;justify-content:space-between"><span class="stamp">${esc(d.stamp)}</span><span class="pager">${esc(d.page ?? '')}</span></div>
     <h1 class="disp" data-fit style="font-size:140px;margin:auto 0 50px">${esc(d.title)}</h1>
     ${d.body ? `<p data-fit style="font-size:58px;line-height:1.3">${esc(d.body)}</p>` : ''}
+    ${d.items ? `<div style="margin-top:10px">${plusList(d.items, 52)}</div>` : ''}
     ${d.tiers ? TIERS.map(([t, line]) => `<div class="card t-${t}" style="padding:30px 38px;margin-top:40px;box-shadow:14px 14px 0 var(--tier)">
       <span class="stamp" style="font-size:26px">${t}</span><p style="font-size:46px;line-height:1.28;margin-top:16px">${line}</p></div>`).join('') : ''}
     ${d.cta ? `<div class="card" style="margin-top:60px;padding:40px 44px"><p class="disp" style="font-size:58px">${esc(d.cta)}</p></div>` : ''}

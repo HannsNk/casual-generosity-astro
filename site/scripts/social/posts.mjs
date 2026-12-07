@@ -79,6 +79,9 @@ export function slidesFor(p, local) {
       ['cta', { tier: p.tier, ...(p.cta ?? {}), page: pg(n) }],
     ];
   }
+  if (p.type === 'notice') {
+    return [['notice', { tier: p.tier, stamp: p.stamp, title: p.title, body: p.body, items: p.items ?? [], cta: p.cta, footRight: p.footRight }]];
+  }
   if (p.type === 'instead') {
     return [['instead', { tier: p.tier, x: p.x, y: p.y, note: p.note }]];
   }

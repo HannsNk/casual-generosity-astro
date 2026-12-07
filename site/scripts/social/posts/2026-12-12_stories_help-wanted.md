@@ -8,20 +8,26 @@ frames:
     page: 1/3
     tier: Planned
     title: Want to help?
-    body: CasuallyGenerous is built by one person in their spare time. It could use a few more hands.
+    body: CasuallyGenerous is a solo weekend project, and I'd love a hand.
     footRight: Tap →
   - stamp: Help wanted
     page: 2/3
     tier: Spontaneous
-    title: A little or a lot
-    body: "Instagram and reels. Writing ideas and how-tos. Building the site. Testing it on your phone. Introducing us to a group who'd like it."
+    title: I'd appreciate help with
+    items:
+      - Social media
+      - Ideas and new activity posts
+      - Building the website
+      - Feedback on the site
+      - Sharing this with a friend
+      - An intro to someone active in this space
     footRight: Tap →
   - stamp: Help wanted
     page: 3/3
     tier: Committed
-    title: Send us a DM.
-    body: Say what you'd like to help with. Ten minutes counts. Unpaid and just for fun.
-    cta: Or reply to this story.
+    title: Send me a DM :)
+    body: A little or a lot, it all helps.
+    cta: Or just reply to this story.
     footRight: ""
 covers:
   - tier: Planned
