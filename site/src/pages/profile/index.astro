@@ -39,43 +39,36 @@ const base = import.meta.env.BASE_URL;
       <section class="profile-favorites">
         <h2>My generosity bucket list</h2>
 
-        <!-- The list as you'd write it on paper: things to do, then the
-             ones already done, ticked off. Filled in by the script below. -->
-        <div class="bucket-sheet" id="bucket-sheet" hidden>
-          <p class="bucket-sheet-title">Things I want to do for other people</p>
-          <ol class="bucket-items" id="bucket-items"></ol>
-          <p class="bucket-sheet-foot" id="bucket-sheet-foot"></p>
-        </div>
-
-        <h3 class="bucket-subhead" id="bucket-cards-head" hidden>Still to do</h3>
-        <div class="grid" id="favorites-grid">
-          {activities.map((a) => (
-            <div class="fav-card" data-slug={a.slug} hidden>
-              <Card a={a} compact />
-            </div>
-          ))}
+        <!-- The list as you'd write it on paper: things to do, then the ones
+             already done, ticked off. Hovering (or tapping, on touch screens)
+             a row previews that activity's card. Rows are built by the script
+             below; the cards are server-rendered into the preview pool. -->
+        <div class="bucket-layout" id="bucket-layout" hidden>
+          <div class="bucket-sheet">
+            <p class="bucket-sheet-title">Things I want to do for other people</p>
+            <ol class="bucket-items" id="bucket-items"></ol>
+            <p class="bucket-sheet-foot" id="bucket-sheet-foot"></p>
+          </div>
+          <aside class="bucket-preview" id="bucket-preview" aria-label="Activity preview">
+            {activities.map((a) => (
+              <div class="fav-card" data-slug={a.slug} hidden>
+                <Card a={a} compact />
+              </div>
+            ))}
+            {activities.map((a) => (
+              <div class="done-card" data-slug={a.slug} hidden>
+                <Card a={a} compact />
+                <div class="done-meta">
+                  <p class="done-date" data-done-date></p>
+                  <p class="done-highlight" data-done-highlight hidden></p>
+                  <div class="done-tags" data-done-tags></div>
+                </div>
+              </div>
+            ))}
+          </aside>
         </div>
         <p class="favorites-empty" id="favorites-empty" hidden>
-          Your bucket list is empty. Tap the bucket on any activity to add it here.
-        </p>
-      </section>
-
-      <section class="profile-done">
-        <h2>Done</h2>
-        <div class="grid" id="done-grid">
-          {activities.map((a) => (
-            <div class="done-card" data-slug={a.slug} hidden>
-              <Card a={a} compact />
-              <div class="done-meta">
-                <p class="done-date" data-done-date></p>
-                <p class="done-highlight" data-done-highlight hidden></p>
-                <div class="done-tags" data-done-tags></div>
-              </div>
-            </div>
-          ))}
-        </div>
-        <p class="done-empty" id="done-empty" hidden>
-          Nothing marked done yet. Tap "Done" on any activity once you've tried it.
+          Your bucket list is empty. Tap "Add to list" on any activity to start it.
         </p>
       </section>
     </section>
@@ -98,14 +91,15 @@ const base = import.meta.env.BASE_URL;
   const favCards = [...document.querySelectorAll<HTMLElement>('.fav-card')];
   const favEmpty = document.getElementById('favorites-empty') as HTMLElement;
 
-  // ---------- bucket list sheet ----------
+  // ---------- bucket list sheet + preview ----------
 
-  const sheet = document.getElementById('bucket-sheet') as HTMLElement;
+  const layout = document.getElementById('bucket-layout') as HTMLElement;
   const sheetItems = document.getElementById('bucket-items') as HTMLOListElement;
   const sheetFoot = document.getElementById('bucket-sheet-foot') as HTMLElement;
-  const cardsHead = document.getElementById('bucket-cards-head') as HTMLElement;
+  const preview = document.getElementById('bucket-preview') as HTMLElement;
+  const favCardBySlug = new Map(favCards.map((c) => [c.dataset.slug ?? '', c]));
   // Title and URL per slug, read once from the server-rendered cards.
-  const titleBySlug = new Map(favCards.map((c) => [
+  const infoBySlug = new Map(favCards.map((c) => [
     c.dataset.slug ?? '',
     {
       title: c.querySelector('.card-link')?.getAttribute('aria-label') ?? '',
@@ -113,49 +107,101 @@ const base = import.meta.env.BASE_URL;
     },
   ]));
 
+  // Wide screens with a mouse: preview column beside the list, hover to
+  // preview, click to open. Otherwise: tap a row to open its card under it.
+  const wide = window.matchMedia('(hover: hover) and (min-width: 900px)');
+
   let toDo: string[] = [];
   let doneSlugs: string[] = [];
+  let active: string | null = null;
+
+  const cardFor = (slug: string) => (doneSlugs.includes(slug)
+    ? document.querySelector<HTMLElement>(`.done-card[data-slug="${CSS.escape(slug)}"]`)
+    : favCardBySlug.get(slug)) ?? null;
+
+  const select = (slug: string | null) => {
+    active = slug;
+    // Park every card back in the preview pool, hidden.
+    preview.querySelectorAll<HTMLElement>('.fav-card, .done-card').forEach((c) => { c.hidden = true; });
+    sheetItems.querySelectorAll<HTMLElement>('.fav-card, .done-card').forEach((c) => {
+      c.hidden = true;
+      preview.append(c);
+    });
+    sheetItems.querySelectorAll<HTMLElement>('.bucket-item').forEach((li) => {
+      const on = li.dataset.slug === slug;
+      li.classList.toggle('is-active', on);
+      li.querySelector('.bucket-row')?.setAttribute('aria-expanded', String(on));
+    });
+    if (!slug) return;
+    const card = cardFor(slug);
+    if (!card) return;
+    if (!wide.matches) sheetItems.querySelector(`.bucket-item[data-slug="${CSS.escape(slug)}"]`)?.append(card);
+    card.hidden = false;
+  };
 
   const renderSheet = () => {
     const rows = [
-      ...toDo.map((slug) => ({ slug, done: false })),
+      ...toDo.filter((slug) => !doneSlugs.includes(slug)).map((slug) => ({ slug, done: false })),
       ...doneSlugs.map((slug) => ({ slug, done: true })),
-    ].filter((r) => titleBySlug.has(r.slug));
+    ].filter((r) => infoBySlug.has(r.slug));
+
     sheetItems.replaceChildren(...rows.map(({ slug, done }) => {
-      const { title, url } = titleBySlug.get(slug)!;
+      const { title } = infoBySlug.get(slug)!;
       const li = document.createElement('li');
       li.className = done ? 'bucket-item is-done' : 'bucket-item';
+      li.dataset.slug = slug;
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'bucket-row';
+      row.setAttribute('aria-expanded', 'false');
       const box = document.createElement('span');
       box.className = 'bucket-box';
       box.setAttribute('aria-hidden', 'true');
-      if (done) box.textContent = '✓';
-      const a = document.createElement('a');
-      a.href = url;
-      a.textContent = title;
-      li.append(box, a);
+      const label = document.createElement('span');
+      label.className = 'bucket-label';
+      label.textContent = title;
+      row.append(box, label);
       if (done) {
         const sr = document.createElement('span');
         sr.className = 'is-sr';
         sr.textContent = ' (done)';
-        li.append(sr);
+        row.append(sr);
       }
+      li.append(row);
       return li;
     }));
-    sheet.hidden = rows.length === 0;
-    cardsHead.hidden = toDo.length === 0;
-    sheetFoot.textContent = rows.length
-      ? `${doneSlugs.length} of ${rows.length} done`
-      : '';
+
+    layout.hidden = rows.length === 0;
+    favEmpty.hidden = rows.length !== 0;
+    sheetFoot.textContent = rows.length ? `${doneSlugs.length} of ${rows.length} done` : '';
+
+    const keep = active && rows.some((r) => r.slug === active) ? active : null;
+    select(keep ?? (wide.matches && rows[0] ? rows[0].slug : null));
   };
 
+  sheetItems.addEventListener('mouseover', (e) => {
+    if (!wide.matches) return;
+    const li = (e.target as HTMLElement).closest<HTMLElement>('.bucket-item');
+    if (li && li.dataset.slug !== active) select(li.dataset.slug ?? null);
+  });
+  sheetItems.addEventListener('focusin', (e) => {
+    if (!wide.matches) return;
+    const li = (e.target as HTMLElement).closest<HTMLElement>('.bucket-item');
+    if (li && li.dataset.slug !== active) select(li.dataset.slug ?? null);
+  });
+  sheetItems.addEventListener('click', (e) => {
+    const row = (e.target as HTMLElement).closest<HTMLElement>('.bucket-row');
+    if (!row) return;
+    const slug = row.closest<HTMLElement>('.bucket-item')?.dataset.slug ?? '';
+    if (wide.matches) {
+      window.location.href = infoBySlug.get(slug)?.url ?? '#';
+    } else {
+      select(active === slug ? null : slug);
+    }
+  });
+  wide.addEventListener('change', () => renderSheet());
+
   onFavoritesChange((slugs: Set<string>) => {
-    let shown = 0;
-    favCards.forEach((card) => {
-      const ok = slugs.has(card.dataset.slug ?? '');
-      card.hidden = !ok;
-      if (ok) shown++;
-    });
-    favEmpty.hidden = shown !== 0 || doneSlugs.length !== 0;
     toDo = [...slugs];
     renderSheet();
   });
@@ -164,8 +210,6 @@ const base = import.meta.env.BASE_URL;
 
   // ---------- done activities ----------
 
-  const doneGrid = document.getElementById('done-grid') as HTMLElement;
-  const doneEmpty = document.getElementById('done-empty') as HTMLElement;
   const doneCards = [...document.querySelectorAll<HTMLElement>('.done-card')];
   const doneCardBySlug = new Map(doneCards.map((c) => [c.dataset.slug ?? '', c]));
 
@@ -235,13 +279,8 @@ const base = import.meta.env.BASE_URL;
         tagsEl.append(span);
       });
 
-      card.hidden = false;
-      // Re-append in sorted order — moves the existing node rather than
-      // cloning it, so the grid ends up ordered most-recent-first.
-      doneGrid.append(card);
     });
 
-    doneEmpty.hidden = records.length !== 0;
     doneSlugs = records.map((r) => r.slug);
     renderSheet();
   };
@@ -269,7 +308,6 @@ const base = import.meta.env.BASE_URL;
       contentEl.hidden = true;
       signedOutEl.hidden = false;
       doneCards.forEach((card) => { card.hidden = true; });
-      doneEmpty.hidden = true;
     }
   });
 </script>
@@ -356,24 +394,6 @@ const base = import.meta.env.BASE_URL;
   .fav-card[hidden] { display: none; }
   .fav-card .card { width: 100%; }
 
-  .profile-done { margin-bottom: 4rem; }
-  .profile-done > h2 {
-    font-family: var(--mono);
-    font-weight: 400;
-    font-size: .68rem;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-    margin: 0 0 1.25rem;
-    padding-bottom: .6rem;
-    border-bottom: 1px solid var(--rule);
-  }
-  .done-empty {
-    font-family: var(--mono);
-    font-size: .8rem;
-    color: var(--ink-soft);
-  }
-  .done-empty[hidden] { display: none; }
 
   .done-card { display: flex; flex-direction: column; }
   .done-card[hidden] { display: none; }
