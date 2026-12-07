@@ -58,5 +58,3 @@ Giving tends to get framed as a transaction: a direct debit, a sponsorship page,
 Research on generosity suggests that spending time or resources on other people tends to lift our own mood too, though the effect varies and isn't a guarantee. The more practical point is this: most of the ideas above are things nobody else will do if you don't. A review, a thank-you, a mapped building or an answered request is small, specific and finished the moment you do it.
 
 Pick one idea. Then send this to the friend you'd do it with.
-
-The activities from this post, with step-by-step instructions:

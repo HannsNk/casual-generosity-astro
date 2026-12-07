@@ -52,5 +52,3 @@ A 2020 study of over 1,000 people found that resolutions framed as doing somethi
 - **Swap freely.** If a month doesn't fit, pick something else from the [full list of ideas](/activities.html). The point is one small thing a month, not this exact list.
 
 Send this to the person you'd do it with, and agree on a date for January.
-
-Start with these:
