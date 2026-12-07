@@ -2440,3 +2440,43 @@ a { color: inherit; }
   .bucket-item.is-active .bucket-row::after { content: '−'; }
   .bucket-item .card-img { display: none; }
 }
+
+/* ---------- Instagram links (nav icon, footer chip) ---------- */
+.sitenav-end {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin-left: auto;
+}
+.sitenav-ig {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: 3px 3px 0 var(--pink);
+  transition: transform .12s, box-shadow .12s;
+}
+.sitenav-ig:hover,
+.sitenav-ig:focus-visible { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--pink); }
+.foot-ig {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .55rem .9rem;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--pink);
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform .12s, box-shadow .12s;
+}
+.foot-ig:hover,
+.foot-ig:focus-visible { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--pink); }
+.generous-item a + a { margin-left: .9rem; }
+@media (prefers-reduced-motion: reduce) {
+  .sitenav-ig, .foot-ig { transition: none; }
+}
