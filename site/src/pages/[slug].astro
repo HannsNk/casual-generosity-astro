@@ -26,16 +26,20 @@ const relatedNotes = (await getPublishedNotes())
   .filter((post) => (post.data.featuredActivities ?? []).includes(a.slug))
   .slice(0, 2);
 
-// A next step for visitors who arrive on a single activity: up to three
-// others that share the most tags, same tier breaking ties.
+// A next step for visitors who arrive on a single activity: three others,
+// ranked by shared tags, then same tier, then shared cost. Always fills all
+// three, so it still works when an activity has no tags. Ties break on a
+// per-page hash so different pages suggest different activities.
+const hash = (str: string) => [...str].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 const moreLikeThis = activities
   .filter((o) => o.slug !== a.slug)
   .map((o) => ({
     o,
-    score: o.tags.filter((t) => a.tags.includes(t)).length * 2 + (o.tier === a.tier ? 1 : 0),
+    score: (o.tags ?? []).filter((t) => (a.tags ?? []).includes(t)).length * 4
+      + (o.tier === a.tier ? 2 : 0)
+      + (o.cost.some((c) => a.cost.includes(c)) ? 1 : 0),
   }))
-  .filter(({ score }) => score >= 2)
-  .sort((x, y) => y.score - x.score || x.o.title.localeCompare(y.o.title))
+  .sort((x, y) => y.score - x.score || hash(a.slug + x.o.slug) - hash(a.slug + y.o.slug))
   .slice(0, 3)
   .map(({ o }) => o);
 
