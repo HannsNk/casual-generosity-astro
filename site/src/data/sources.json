@@ -8,6 +8,9 @@
   { "slug": "pin", "target": "/" },
   { "slug": "news", "target": "/" },
   { "slug": "astro", "target": "/" },
+  { "slug": "ig-reel", "target": "/" },
+  { "slug": "tiktok", "target": "/" },
+  { "slug": "yt", "target": "/" },
   { "slug": "nl-ggg", "target": "/notes/generous-christmas.html" },
   { "slug": "nl-dailygood", "target": "/notes/generous-christmas.html" }
 ]
