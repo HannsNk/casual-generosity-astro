@@ -25,6 +25,8 @@ const KNOWN_REFERRERS = [
   ['bing', (h) => onDomain(h, 'bing.com')],
   ['duckduckgo', (h) => onDomain(h, 'duckduckgo.com')],
   ['pinterest', (h) => onBrand(h, 'pinterest') || onDomain(h, 'pin.it')],
+  ['tiktok', (h) => onDomain(h, 'tiktok.com')],
+  ['youtube', (h) => onDomain(h, 'youtube.com') || h === 'youtu.be'],
   ['whatsapp', (h) => onDomain(h, 'whatsapp.com') || onDomain(h, 'wa.me')],
   ['hn', (h) => h === 'news.ycombinator.com'],
 ];
