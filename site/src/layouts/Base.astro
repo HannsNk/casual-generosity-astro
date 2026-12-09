@@ -12,7 +12,9 @@ const path = Astro.url.pathname;
 // in which case we fall back to a site-relative default — that one needs
 // BASE_URL prepended since the site is served from a GitHub Pages subpath;
 // an already-absolute URL passed to `image` is returned as-is by `new URL()`.
-const shareImage = new URL(image ?? `${base}default-share-image.jpg`, Astro.site);
+// The default is made by `npm run share-image`; give it a new filename on each
+// redesign, because WhatsApp/Instagram cache preview images by URL.
+const shareImage = new URL(image ?? `${base}share-image-2026-12.jpg`, Astro.site);
 
 const NAV_LINKS = [
   { href: base, label: 'Home', match: '' },
@@ -41,6 +43,7 @@ const isCurrent = (match: string) =>
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CasuallyGenerous" />
     <meta property="og:url" content={Astro.url.href} />
     <meta property="og:image" content={shareImage} />
     <meta name="twitter:card" content="summary_large_image" />
