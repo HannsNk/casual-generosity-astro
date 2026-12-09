@@ -1463,6 +1463,65 @@ html:not(.js) .home-intro,
   padding: 0;
 }
 
+/* ---------- newsletter sign-up (Better Plans) ---------- */
+/* Printed-card box like the done window: ink edge, offset shadow. Sits
+   under the guides list and at the end of each guide. */
+.signup {
+  max-width: 38rem;
+  margin-top: 3.5rem;
+  padding: 1.75rem;
+  background: var(--card);
+  border: var(--edge) solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink-soft);
+}
+.signup-stamp {
+  display: inline-block;
+  margin: 0 0 .9rem;
+  padding: .2em .6em;
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--blue);
+  border: 2px solid var(--blue);
+}
+.signup h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.625rem;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  margin: 0 0 .5rem;
+}
+.signup-pitch { margin: 0 0 1.25rem; color: var(--ink-soft); }
+.signup-form { display: flex; flex-wrap: wrap; gap: .6rem; }
+.signup-form input[type="email"] {
+  flex: 1 1 14rem;
+  min-width: 0;
+  font-family: var(--body);
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  padding: .6em .75em;
+}
+.signup-form input[type="email"]:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.signup-submit {
+  font-family: var(--mono);
+  font-size: .72rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: .6em 1.2em;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+  transition: background .12s, border-color .12s;
+}
+.signup-submit:hover { background: var(--blue); border-color: var(--blue); }
+.signup-submit:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
 /* ---------- note post ---------- */
 /* Reading column of ~65-75 characters; activity cards linked at the end of
    a paragraph (lib/rehype-activity-cards.mjs) sit in a column beside it on

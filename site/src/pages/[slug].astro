@@ -188,7 +188,7 @@ const heroImage = resizePexelsUrl(a.image, 1200, 525);
         <ul class="notes-index">
           {relatedNotes.map((post) => (
             <li class="notes-index-item">
-              <a href={`${base}notes/${post.id}.html`}>
+              <a href={`${base}guides/${post.id}.html`}>
                 <h2>{post.data.title}</h2>
                 {post.data.description && <p>{post.data.description}</p>}
               </a>

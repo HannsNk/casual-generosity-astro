@@ -12,6 +12,7 @@
     "social:new": "node scripts/social/new.mjs"
   },
   "dependencies": {
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.4",
     "astro": "^5.0.0",
     "firebase": "^11.10.0",
