@@ -15,8 +15,8 @@ const TIERS = [
   {
     key: 'Spontaneous',
     index: '01',
-    headline: "Whatever time you have right now.",
-    body: 'No planning, no cost. Something you could start in the next ten minutes.',
+    headline: "Start it today, with whoever's around.",
+    body: 'Nothing to book, and most cost nothing. Fit one into a walk, a dinner or a quiet evening in.',
   },
   {
     key: 'Planned',
@@ -27,7 +27,7 @@ const TIERS = [
   {
     key: 'Committed',
     index: '03',
-    headline: 'Worth signing up for properly.',
+    headline: 'A little more commitment.',
     body: "A form, a booking or a training, then do it whenever it suits you. Better with someone alongside you.",
   },
 ];
@@ -68,11 +68,13 @@ const latestNotes = (await getPublishedNotes()).slice(0, 3);
   <section class="home-intro" aria-labelledby="home-title">
     <div class="wrap">
       <span class="sp-new">Welcome to CasuallyGenerous</span>
-      <h1 id="home-title" class="sp-title">Small, free, generous things to do in your everyday life.</h1>
+      <h1 id="home-title" class="sp-title">Being generous rarely takes money or much time.</h1>
       <p class="sp-deck">
-        Ideas to add to plans you're making anyway, from a five-minute thank-you
-        to a first aid course with friends. No account needed.
+        CasuallyGenerous shows you how. Find small ideas to add to plans you
+        already have, from a five-minute thank-you to a first aid course with
+        friends. Most are free, and you don't need an account.
       </p>
+      <a class="home-why" href={`${base}about.html#why`}>Why this exists <span aria-hidden="true">→</span></a>
     </div>
   </section>
   <div class="hero-slot is-routing" data-hero>
