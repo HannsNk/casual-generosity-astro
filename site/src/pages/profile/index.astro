@@ -32,6 +32,10 @@ const base = import.meta.env.BASE_URL;
         <div class="profile-info">
           <h2 id="profile-name"></h2>
           <p id="profile-email" class="profile-email"></p>
+          <p id="profile-verify" class="profile-verify" hidden>
+            <span id="profile-verify-msg">Not confirmed yet: check your inbox for our link.</span>
+            <button id="profile-verify-resend" class="profile-verify-btn" type="button">Resend</button>
+          </p>
         </div>
         <button id="profile-signout" class="chip" type="button">Sign out</button>
       </div>
@@ -75,6 +79,7 @@ const base = import.meta.env.BASE_URL;
   import { onAuthStateChanged, signOut } from 'firebase/auth';
   import { collection, query, where, getDocs } from 'firebase/firestore';
   import { onFavoritesChange } from '../../lib/favorites.js';
+  import { sendConfirmationEmail, needsEmailConfirmation } from '../../lib/auth-actions.js';
 
   const loadingEl = document.getElementById('profile-loading') as HTMLElement;
   const signedOutEl = document.getElementById('profile-signed-out') as HTMLElement;
@@ -83,6 +88,25 @@ const base = import.meta.env.BASE_URL;
   const nameEl = document.getElementById('profile-name') as HTMLElement;
   const emailEl = document.getElementById('profile-email') as HTMLElement;
   const signOutBtn = document.getElementById('profile-signout') as HTMLButtonElement;
+  const verifyEl = document.getElementById('profile-verify') as HTMLElement;
+  const verifyMsg = document.getElementById('profile-verify-msg') as HTMLElement;
+  const verifyBtn = document.getElementById('profile-verify-resend') as HTMLButtonElement;
+
+  verifyBtn.addEventListener('click', async () => {
+    if (!auth.currentUser) return;
+    verifyBtn.disabled = true;
+    try {
+      await sendConfirmationEmail(auth.currentUser);
+      verifyMsg.textContent = `Sent again to ${auth.currentUser.email}. It can take a minute, and may land in spam.`;
+      verifyBtn.hidden = true;
+    } catch (err: any) {
+      console.error('Resend confirmation failed', err);
+      verifyMsg.textContent = err?.code === 'auth/too-many-requests'
+        ? 'We just sent one. Give it a few minutes before trying again.'
+        : 'Something went wrong. Try again in a moment.';
+      verifyBtn.disabled = false;
+    }
+  });
   const favCards = [...document.querySelectorAll<HTMLElement>('.fav-card')];
   const favEmpty = document.getElementById('favorites-empty') as HTMLElement;
 
@@ -291,6 +315,14 @@ const base = import.meta.env.BASE_URL;
       const displayName = user.displayName ?? user.email ?? 'Anonymous';
       nameEl.textContent = displayName;
       emailEl.textContent = user.email ?? '';
+      verifyEl.hidden = !needsEmailConfirmation(user);
+      // The cached user still says unconfirmed right after the link is
+      // clicked (the link lands here), so refresh once before trusting it.
+      if (!verifyEl.hidden) {
+        user.reload()
+          .then(() => { verifyEl.hidden = !needsEmailConfirmation(auth.currentUser); })
+          .catch(() => {});
+      }
 
       if (user.photoURL) {
         avatarEl.style.backgroundImage = `url(${user.photoURL})`;
@@ -362,6 +394,24 @@ const base = import.meta.env.BASE_URL;
     color: var(--ink-soft);
     margin: 0;
   }
+  .profile-verify {
+    font-family: var(--mono);
+    font-size: .66rem;
+    color: var(--ink-soft);
+    margin: .35rem 0 0;
+  }
+  .profile-verify[hidden] { display: none; }
+  .profile-verify-btn {
+    font: inherit;
+    color: var(--ink);
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin-left: .35rem;
+    cursor: pointer;
+  }
+  .profile-verify-btn[hidden] { display: none; }
 
 
   .profile-favorites { margin-bottom: 4rem; }

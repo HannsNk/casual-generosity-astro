@@ -539,6 +539,10 @@ export function initStarterPack(root) {
     emailSubmit.disabled = true;
     try {
       await signInWithEmail(mode, email, password);
+      if (mode === 'signup') {
+        $('[data-sp-signedin] .sp-signup-body').textContent =
+          `You're in. We've emailed ${email} a link to confirm it's you.`;
+      }
       emailForm.reset();
     } catch (err) {
       console.error('Email auth failed', err);
