@@ -1,55 +1,15 @@
 ---
-import Base from '../../layouts/Base.astro';
-import Card from '../../components/Card.astro';
-import StarterEndCard from '../../components/StarterEndCard.astro';
-import activities from '../../data/activities.json';
-import { render } from 'astro:content';
+// Old addresses of each guide (Notes was renamed in Dec 2026). One stub per
+// published guide, so every link shared before the rename keeps working.
+// New guides only ever get a /guides/ URL, but a stub for them is harmless.
+import RedirectStub from '../../components/RedirectStub.astro';
 import { getPublishedNotes } from '../../lib/notes.js';
 
 export async function getStaticPaths() {
   const posts = await getPublishedNotes();
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  return posts.map((post) => ({ params: { slug: post.id } }));
 }
 
-const { post } = Astro.props;
-const { Content } = await render(post);
-
-const base = import.meta.env.BASE_URL;
-const dateFmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' });
-
-// Activities linked in the text already appear as cards beside it
-// (lib/rehype-activity-cards.mjs), so the end grid only shows the rest.
-const body = post.body ?? '';
-const featured = (post.data.featuredActivities ?? [])
-  .filter((slug) => !body.includes(`](/${slug}.html)`))
-  .map((slug) => activities.find((a) => a.slug === slug))
-  .filter((a) => a !== undefined);
+const { slug } = Astro.params;
 ---
-<Base title={`${post.data.title} · CasuallyGenerous`} description={post.data.description ?? post.data.title}>
-  <article class="wrap detail note t-Planned">
-    <div class="detail-top">
-      <a class="back" href={`${base}notes.html`}>← All notes</a>
-    </div>
-
-    <header class="note-head">
-      <span class="notes-index-date">{dateFmt.format(post.data.date)}</span>
-      <h1>{post.data.title}</h1>
-      {post.data.description && <p class="detail-hook">{post.data.description}</p>}
-    </header>
-
-    <div class="note-body">
-      <Content />
-    </div>
-
-    {featured.length > 0 && (
-      <section class="notes-featured">
-        <h2>Featured activities</h2>
-        <div class="grid">
-          {featured.map((a) => <Card a={a} />)}
-        </div>
-      </section>
-    )}
-
-    <StarterEndCard />
-  </article>
-</Base>
+<RedirectStub to={`/guides/${slug}.html`} />

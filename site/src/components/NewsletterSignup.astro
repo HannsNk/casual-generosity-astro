@@ -1,0 +1,35 @@
+---
+// Email sign-up for "Better Plans" (new guides by email), via Buttondown.
+// A plain HTML form that posts straight to Buttondown: no JS, no cookies,
+// nothing stored by this site. Buttondown handles double opt-in (on by
+// default), the confirmation email and unsubscribes. The form opens
+// Buttondown's response in a new tab so the reader keeps their place, and
+// because Buttondown sometimes needs to show a CAPTCHA there.
+// Renders nothing until BUTTONDOWN_USERNAME is set in lib/newsletter.js.
+import { newsletterEnabled, subscribeAction, NEWSLETTER_NAME } from '../lib/newsletter.js';
+
+const base = import.meta.env.BASE_URL;
+// Which page the sign-up came from, stored with the subscriber in Buttondown.
+const source = Astro.url.pathname;
+---
+{newsletterEnabled && (
+  <section class="signup" id="better-plans" aria-labelledby="signup-title">
+    <p class="signup-stamp">{NEWSLETTER_NAME}</p>
+    <h2 id="signup-title">New guides by email</h2>
+    <p class="signup-pitch">
+      One email a month with the newest guide and a few small, generous ideas
+      for plans you're already making. Unsubscribe any time.
+    </p>
+    <form class="signup-form" action={subscribeAction} method="post" target="_blank">
+      <label class="visually-hidden" for="signup-email">Email address</label>
+      <input id="signup-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+      <input type="hidden" name="embed" value="1" />
+      <input type="hidden" name="metadata__source" value={source} />
+      <button type="submit" class="signup-submit">Sign me up</button>
+    </form>
+    <p class="form-hint">
+      You'll get an email to confirm first. Sent with Buttondown, see the
+      <a href={`${base}privacy.html#newsletter`}>privacy page</a>.
+    </p>
+  </section>
+)}

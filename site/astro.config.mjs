@@ -4,9 +4,10 @@ import rehypeActivityCards from './src/lib/rehype-activity-cards.mjs';
 
 const SITE = 'https://casuallygenerous.com';
 
-// Pages that shouldn't be indexed: redirect stubs, the signed-in profile
+// Pages that shouldn't be indexed: redirect stubs (/go/ and the old
+// /notes/ addresses, now /guides/), the signed-in profile
 // page, and the 404.
-const EXCLUDED = [/\/go\//, /\/profile/, /\/404/];
+const EXCLUDED = [/\/go\//, /\/notes(\.html|\/|$)/, /\/profile/, /\/404/];
 
 export default defineConfig({
   site: SITE,

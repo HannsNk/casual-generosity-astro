@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getPublishedNotes } from '../../lib/notes.js';
+import NewsletterSignup from '../../components/NewsletterSignup.astro';
 
 const base = import.meta.env.BASE_URL;
 
@@ -8,14 +9,14 @@ const posts = await getPublishedNotes();
 
 const dateFmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' });
 ---
-<Base title="Notes · CasuallyGenerous" description="Notes and updates from CasuallyGenerous.">
+<Base title="Guides · CasuallyGenerous" description="Guides to small, generous things you can add to plans you're already making, with activities to try alongside each one.">
   <header class="masthead masthead-compact">
     <div class="wrap detail-top">
       <a class="back" href={base}>← Home</a>
     </div>
     <div class="wrap">
-      <h1 class="wordmark-sm">Notes</h1>
-      <p class="landing-pitch">Occasional writing, with a few activities worth trying alongside it.</p>
+      <h1 class="wordmark-sm">Guides</h1>
+      <p class="landing-pitch">How-tos and idea lists for plans you're already making, each with a few activities to try.</p>
     </div>
   </header>
 
@@ -23,14 +24,16 @@ const dateFmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' });
     <ul class="notes-index">
       {posts.map((post) => (
         <li class="notes-index-item">
-          <a href={`${base}notes/${post.id}.html`}>
+          <a href={`${base}guides/${post.id}.html`}>
             <span class="notes-index-date">{dateFmt.format(post.data.date)}</span>
             <h2>{post.data.title}</h2>
             {post.data.description && <p>{post.data.description}</p>}
           </a>
         </li>
       ))}
-      {posts.length === 0 && <p class="empty">No notes yet.</p>}
+      {posts.length === 0 && <p class="empty">No guides yet.</p>}
     </ul>
+
+    <NewsletterSignup />
   </section>
 </Base>

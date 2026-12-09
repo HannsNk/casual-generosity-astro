@@ -1,0 +1,35 @@
+---
+// A page that only forwards to its new address. GitHub Pages can't send real
+// 301s, so old URLs (the /notes/ pages, renamed to /guides/ in Dec 2026) get
+// one of these: an instant meta refresh plus rel=canonical, which Google
+// treats as a permanent redirect. noindex keeps the stub itself out of search,
+// and astro.config.mjs keeps it out of the sitemap.
+// Deliberately NOT Base.astro: no nav, no analytics beacon, no arrival.js.
+interface Props { to: string }
+const { to } = Astro.props;
+
+// BASE_URL keeps its trailing slash and `to` starts with one; drop one side.
+const dest = import.meta.env.BASE_URL.replace(/\/$/, '') + to;
+const canonical = new URL(dest, Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Moved · CasuallyGenerous</title>
+    <link rel="canonical" href={canonical} />
+    <!-- Carries ?ref= and #anchors over, which the meta refresh would drop.
+         replace() keeps the old URL out of history. -->
+    <script is:inline define:vars={{ dest }}>
+      location.replace(dest + location.search + location.hash);
+    </script>
+    <!-- Fallback for browsers with JS off. After the script, or it wins the
+         race and drops the query string. -->
+    <meta http-equiv="refresh" content={`0;url=${dest}`} />
+  </head>
+  <body>
+    <p>This page has moved to <a href={dest}>{canonical}</a>.</p>
+  </body>
+</html>

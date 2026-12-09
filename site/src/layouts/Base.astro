@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import AuthWidget from '../components/AuthWidget.astro';
 import ShareWindow from '../components/ShareWindow.astro';
+import { newsletterEnabled, NEWSLETTER_NAME } from '../lib/newsletter.js';
 import { resizeImageUrl } from '../lib/pexels.js';
 
 const { title, description, image } = Astro.props;
@@ -38,7 +39,7 @@ const NAV_LINKS = [
   { href: base, label: 'Home', match: '' },
   { href: `${base}activities.html`, label: 'Explore', match: 'activities' },
   { href: `${base}about.html`, label: 'About', match: 'about' },
-  { href: `${base}notes.html`, label: 'Notes', match: 'notes' },
+  { href: `${base}guides.html`, label: 'Guides', match: 'guides' },
   { href: `${base}resources.html`, label: 'Resources', match: 'resources' },
 ];
 
@@ -75,6 +76,7 @@ const isCurrent = (match: string) =>
     <link rel="icon" href={`${base}favicon.ico`} sizes="48x48" />
     <link rel="icon" type="image/png" href={`${base}favicon.png`} sizes="192x192" />
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+    <link rel="alternate" type="application/rss+xml" title="CasuallyGenerous guides" href={`${base}guides/rss.xml`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -136,6 +138,11 @@ const isCurrent = (match: string) =>
             <span>Follow along on Instagram <b>@casuallygenerous</b></span>
           </a>
         </p>
+        {newsletterEnabled && (
+          <p>
+            <a href={`${base}guides.html#better-plans`}>Get new guides by email ({NEWSLETTER_NAME}, monthly)</a>
+          </p>
+        )}
         <p>
           <a href={`${base}about.html#help`}><strong>Help wanted</strong></a> ·
           <a href={`${base}about.html#contact`}>Send feedback or an idea</a> ·
