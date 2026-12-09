@@ -207,6 +207,25 @@ a { color: inherit; }
 }
 .home-intro .sp-new { align-self: flex-start; }
 .home-intro .sp-title { max-width: 18ch; }
+/* Light "why" link under the deck: optional reading, so it stays small and
+   mono, like the starter pack's own text links. */
+.home-why {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  min-height: 44px;
+  margin-top: .25rem;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: .78rem;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.home-why:hover { color: var(--ink-soft); }
+.home-why:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 html:not(.js) .home-intro,
 .hero-failed .home-intro { border-bottom: var(--edge) solid var(--ink); padding-bottom: 2rem; }
 @media (min-width: 900px) {
@@ -333,7 +352,10 @@ html:not(.js) .home-intro,
 }
 .tier-band--right .tier-cards.grid { order: 1; }
 
-@media (max-width: 800px) {
+/* Panel beside three cards only works once there's room for ~260px cards
+   next to the 350px panel (about 1280px wide). Below that (tablets, small laptops) the band
+   stacks: panel on top, cards full width underneath. */
+@media (max-width: 1279px) {
   .tier-band,
   .tier-band--right { grid-template-columns: 1fr; }
   .tier-panel,
@@ -345,6 +367,25 @@ html:not(.js) .home-intro,
   }
   .tier-cards.grid,
   .tier-band--right .tier-cards.grid { order: 2; }
+}
+/* Stacked panel on tablets: headline and body side by side so the band
+   doesn't spend a full screen of height on the panel. */
+@media (min-width: 641px) and (max-width: 1279px) {
+  .tier-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 2rem;
+    align-items: end;
+  }
+  .tier-index, .tier-headline { grid-column: 1; }
+  .tier-body { grid-column: 2; grid-row: 2; }
+  .tier-link { grid-column: 2; margin-top: 0; }
+}
+/* Two cards a row between phone and laptop widths; the third featured card
+   would sit alone on its own row, so it's left to the "ALL N" link. */
+@media (min-width: 641px) and (max-width: 899px) {
+  .tier-cards.grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tier-cards.grid > .card:nth-child(n+3) { display: none; }
 }
 @media (max-width: 640px) {
   .tier-panel { padding: 1.5rem 1.125rem 1.625rem; }
