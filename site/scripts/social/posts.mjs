@@ -92,11 +92,32 @@ export function slidesFor(p, local) {
     const n = 4, pg = i => `${i}/${n}`;
     return [['introCover', {}], ['introPlans', { items: p.items ?? [], page: pg(2) }], ['introTiers', { page: pg(3) }], ['introCta', { page: pg(4) }]];
   }
+  if (p.type === 'daily') {
+    // Feed carousel (2 slides), one story frame and five reel beats, all from the same fields.
+    // The third value names the output file; generate.mjs turns the reel beats into reel.mp4.
+    const d = dailyFields(p);
+    return [
+      ['daily', { ...d, page: '1/2' }, '01'],
+      ['why', { tier: d.tier, text: p.why, page: '2/2', footRight: 'Full how-to: link in bio' }, '02'],
+      ['dailyStory', d, 'story'],
+      ...REEL_BEATS.map(([beat], i) => ['reelBeat', { ...d, beat }, `reel-${i + 1}`]),
+    ];
+  }
   if (p.type === 'stories') {
     return [...(p.frames ?? []).map(f => ['story', f]), ...(p.covers ?? []).map(c => ['cover', c])];
   }
   throw new Error(`${p.file}: unknown post type "${p.type}"`);
 }
+
+// Daily format defaults. Override any of these in the post file.
+export const REEL_BEATS = [['hook', 2], ['takes', 1.8], ['title', 2.5], ['steps', 4.5], ['end', 3]]; // [beat, seconds]
+export const dailyFields = p => ({
+  tier: p.tier, title: p.title, steps: p.steps ?? [], where: p.where,
+  series: p.series ?? 'One generous thing a day',
+  hookLine: p.hookLine ?? 'Stop scrolling.',
+  takesLine: p.takesLine ?? `This takes ${p.takes ?? 'TODO'}.`,
+  endLine: p.endLine ?? 'Done? Send this to someone who\'d do it too.',
+});
 
 // Skips any tag the caption already uses inline, so #CasuallyGenerous never appears twice.
 export const tagsFor = p => [...DEFAULT_TAGS, ...(p.tags ?? [])].filter(t => !p.caption.includes(t)).join(' ');
@@ -114,6 +135,8 @@ export function problems(p) {
   const tags = cap.match(/#\w+/g) ?? [];
   if (tags.length > HASHTAG_LIMIT) out.push(`${tags.length} hashtags (Instagram max ${HASHTAG_LIMIT})`);
   if (p.type === 'list' && (p.items ?? []).length > 18) out.push(`${p.items.length} items: Instagram carousels max out at 20 slides (18 items + cover + closing card)`);
+  if (/ - |—|–/.test(JSON.stringify({ ...p, file: '' }))) out.push('Has a dash used as punctuation (brand voice: no em dashes, use a full stop or comma)');
+  if (p.type === 'daily' && (p.steps ?? []).some(st => st.length > 80)) out.push('A step is over 80 characters (keep steps short so they stay big on the slide)');
   if (p.day === '?') out.push(`Date "${p.date}" isn't YYYY-MM-DD`);
   return out;
 }

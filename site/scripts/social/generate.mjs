@@ -11,7 +11,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { page as buildPage, SIZES } from './templates.mjs';
-import { loadPosts, slidesFor, captionText, problems, POSTS_DIR } from './posts.mjs';
+import { loadPosts, slidesFor, captionText, problems, POSTS_DIR, REEL_BEATS } from './posts.mjs';
+import { execFileSync } from 'node:child_process';
 
 const ROOT = process.cwd();
 const arg = (name, fallback) => process.argv.find(a => a.startsWith(`--${name}=`))?.split('=').slice(1).join('=') ?? fallback;
@@ -42,20 +43,33 @@ for (const p of posts) {
   const dir = path.join(OUT, p.folder);
   await fs.mkdir(dir, { recursive: true });
   // Drop slides left over from an older, longer version of the post.
-  for (const f of await fs.readdir(dir)) if (/^\d+\.png$/.test(f)) await fs.rm(path.join(dir, f));
-  for (const [i, [kind, data]] of slides.entries()) {
+  for (const f of await fs.readdir(dir)) if (/^(\d+|story|reel-\d+)\.png$/.test(f)) await fs.rm(path.join(dir, f));
+  for (const [i, [kind, data, name]] of slides.entries()) {
     const file = path.join(dir, `_slide.html`);
     const [w, h] = SIZES[kind] ?? [1080, 1350];
     await tab.setViewportSize({ width: w, height: h });
     await fs.writeFile(file, buildPage(kind, data, fonts));
     await tab.goto(pathToFileURL(path.resolve(file)).href, { waitUntil: 'networkidle' });
     await tab.evaluate(async () => { await document.fonts.ready; window.__fit(); });
-    await tab.screenshot({ path: path.join(dir, `${String(i + 1).padStart(2, '0')}.png`) });
+    await tab.screenshot({ path: path.join(dir, `${name ?? String(i + 1).padStart(2, '0')}.png`) });
     await fs.rm(file);
   }
+  if (p.type === 'daily') await makeReel(dir);
   if (p.caption) await fs.writeFile(path.join(dir, 'caption.txt'), `${captionText(p)}\n`);
   console.log(`✓ ${p.folder} (${slides.length} slide${slides.length > 1 ? 's' : ''})`);
   for (const issue of problems(p)) console.log(`  ⚠ ${issue}`);
+}
+
+// Stitches reel-1.png… into a silent reel.mp4 with hard cuts. Add music in Instagram, never an AI voice.
+async function makeReel(dir) {
+  const list = REEL_BEATS.map(([, secs], i) => `file 'reel-${i + 1}.png'\nduration ${secs}`).join('\n') + `\nfile 'reel-${REEL_BEATS.length}.png'\n`;
+  await fs.writeFile(path.join(dir, '_reel.txt'), list);
+  try {
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', '_reel.txt', '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '18', '-movflags', '+faststart', 'reel.mp4'], { cwd: dir });
+  } catch (err) {
+    console.log(`  ⚠ reel.mp4 skipped (${err.code === 'ENOENT' ? 'ffmpeg not installed' : err.message.split('\n')[0]}). The reel-*.png frames are still there.`);
+  }
+  await fs.rm(path.join(dir, '_reel.txt'));
 }
 
 const schedule = ['# Instagram schedule', '', '| Date | Time | Type | Post | Folder |', '|---|---|---|---|---|',
