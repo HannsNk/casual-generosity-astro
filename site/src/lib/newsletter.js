@@ -1,8 +1,7 @@
 // "Better Plans": the monthly email with new guides, sent through Buttondown.
-// Set this to the Buttondown username (Settings > Basics in Buttondown) to
-// switch the sign-up boxes on. While it's empty, no sign-up box or footer link
-// is rendered, so the site can ship before the account exists.
-export const BUTTONDOWN_USERNAME = '';
+// BUTTONDOWN_USERNAME is the Buttondown account the sign-up form posts to.
+// Set it to '' to switch every sign-up box and the footer link off.
+export const BUTTONDOWN_USERNAME = 'casuallygenerous';
 
 export const NEWSLETTER_NAME = 'Better Plans';
 
