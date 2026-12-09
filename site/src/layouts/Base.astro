@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import AuthWidget from '../components/AuthWidget.astro';
 import ShareWindow from '../components/ShareWindow.astro';
+import { resizeImageUrl } from '../lib/pexels.js';
 
 const { title, description, image } = Astro.props;
 
@@ -14,7 +15,24 @@ const path = Astro.url.pathname;
 // an already-absolute URL passed to `image` is returned as-is by `new URL()`.
 // The default is made by `npm run share-image`; give it a new filename on each
 // redesign, because WhatsApp/Instagram cache preview images by URL.
-const shareImage = new URL(image ?? `${base}share-image-2026-12.jpg`, Astro.site);
+//
+// Activity photos are cropped to 1200x630 via the Pexels/Unsplash URL params.
+// The originals are 0.7-3 MB, and WhatsApp drops a preview image that big and
+// falls back to a plain text preview. Width/height/type are only declared when
+// we know them (the default, or a photo the resize helper handled).
+// Unsplash's auto=format can hand crawlers WebP/AVIF, so ask for a plain JPEG.
+function asJpeg(url: string) {
+  const u = new URL(url);
+  if (!u.hostname.endsWith('unsplash.com')) return url;
+  u.searchParams.delete('auto');
+  u.searchParams.set('fm', 'jpg');
+  return u.toString();
+}
+const SHARE_W = 1200;
+const SHARE_H = 630;
+const sizedImage = image ? asJpeg(resizeImageUrl(image, SHARE_W, SHARE_H)) : undefined;
+const shareImage = new URL(sizedImage ?? `${base}share-image-2026-12.jpg`, Astro.site);
+const shareImageKnown = !image || sizedImage !== image;
 
 const NAV_LINKS = [
   { href: base, label: 'Home', match: '' },
@@ -46,6 +64,10 @@ const isCurrent = (match: string) =>
     <meta property="og:site_name" content="CasuallyGenerous" />
     <meta property="og:url" content={Astro.url.href} />
     <meta property="og:image" content={shareImage} />
+    {shareImageKnown && <meta property="og:image:width" content={String(SHARE_W)} />}
+    {shareImageKnown && <meta property="og:image:height" content={String(SHARE_H)} />}
+    {shareImageKnown && <meta property="og:image:type" content="image/jpeg" />}
+    <meta property="og:image:alt" content={title} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
