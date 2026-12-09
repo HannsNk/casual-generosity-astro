@@ -35,6 +35,17 @@ npm run social:new -- roundup slug-one,slug-two,slug-three 2026-12-05 --name=col
 | `notice` | 1 | `tier` `stamp` `title` `body` `items` (list of short lines) `cta` `footRight` |
 | `intro` | 4 | `items` (list of `tier` `title` `hook`) |
 | `stories` | frames + highlight covers | `frames`, `covers` |
+| `daily` | feed 01–02, `story.png`, `reel-1…5.png` + `reel.mp4` | `tier` `title` `takes` (e.g. 5 minutes) `where` `steps` (2 to 4 short lines) `why`. Optional: `hookLine` (default "Stop scrolling."), `takesLine`, `endLine`, `series` |
+
+### Daily posts
+
+One file makes the whole day: a 2-slide feed post (the act with steps, then why it matters), a 9:16 story frame with room for a poll sticker, and five 9:16 reel frames stitched into a silent `reel.mp4` (needs `ffmpeg`; add the sound in Instagram).
+
+```sh
+npm run social:new -- daily slug-one,slug-two,slug-three 2026-12-21   # one post per slug, on consecutive days, 12:30
+```
+
+Steps are drafted from the activity's bullet points, so trim them to three short lines. The preview warns about dashes used as punctuation and steps over 80 characters. Pick activities that people can really do in a few minutes from where they are, and keep `takes` honest.
 
 Every post also has `date`, `time` and `label` (used in the schedule). It can also have `tags` (extra hashtags; `#CasuallyGenerous` is always added unless the caption already has it). `tier` is `Spontaneous`, `Planned` or `Committed`, and it sets the colour.
 

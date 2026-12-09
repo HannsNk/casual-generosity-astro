@@ -58,7 +58,7 @@ export const templates = {
     <div style="display:flex;justify-content:space-between"><span class="stamp">Why it matters</span>${pager(d.page)}</div>
     <p data-fit style="font-style:italic;font-size:60px;line-height:1.22;margin-top:auto">${esc(d.text)}</p>
     <div style="height:var(--edge);width:180px;background:var(--tier);margin:56px 0 auto"></div>
-    ${foot('')}</div>`,
+    ${foot(d.footRight ?? '')}</div>`,
 
   cta: d => `<div class="frame t-${d.tier}">
     <div style="text-align:right">${pager(d.page)}</div>
@@ -137,6 +137,42 @@ export const templates = {
     ${d.cta ? `<div class="card" style="margin-top:auto;padding:36px 44px"><p class="disp" data-fit style="font-size:76px">${esc(d.cta)}</p></div>` : ''}
     ${foot(d.footRight ?? '').replace('class="foot"', 'class="foot" style="margin-top:0;padding-top:46px"')}</div>`,
 
+  // ---------- Daily "stop scrolling" format: one quick activity, as a feed post, a story frame and reel beats ----------
+  // Feed slide 1. Complete on its own (hook, act, steps) so it works even if nobody swipes.
+  daily: d => `<div class="frame t-${d.tier}">
+    <div style="display:flex;justify-content:space-between;align-items:start"><span class="mono" style="font-size:26px;color:var(--ink-soft)">${esc(d.series)}</span>${pager(d.page)}</div>
+    ${dailyHead(d, 132)}
+    ${dailyCard(d, 80, 44)}
+    ${foot(d.footRight ?? 'Done it? Reply ✓').replace('class="foot"', 'class="foot" style="padding-top:44px"')}</div>`,
+
+  // Story frame 9:16. Leaves an empty band under the card for a poll sticker added in the app.
+  dailyStory: d => `<div class="frame t-${d.tier}" style="padding:250px 90px 300px">
+    <span class="mono" style="font-size:28px;color:var(--ink-soft)">${esc(d.series)}</span>
+    ${dailyHead(d, 160)}
+    ${dailyCard(d, 96, 54)}
+    <div style="height:280px;flex:none"></div>
+    <div class="foot" style="margin-top:auto;padding-top:0"><b>CasuallyGenerous</b><span class="mono">Link in bio</span></div></div>`,
+
+  // Reel beats 9:16. Text sits inside the reel safe zone (clear of the caption and the right-hand buttons).
+  reelBeat: d => {
+    const pad = 'padding:280px 150px 460px 90px';
+    if (d.beat === 'hook') return `<div class="frame t-${d.tier}" style="${pad};background:var(--tier);color:var(--card);justify-content:center">
+      <h1 class="disp" data-fit style="font-size:190px">${esc(d.hookLine)}</h1></div>`;
+    if (d.beat === 'takes') return `<div class="frame t-${d.tier}" style="${pad};justify-content:center">
+      <span class="mono" style="font-size:34px;color:var(--ink-soft)">${esc(d.where ?? '')}</span>
+      <h1 class="disp" data-fit style="font-size:150px;margin-top:26px;text-shadow:9px 9px 0 var(--tier)">${esc(d.takesLine)}</h1></div>`;
+    if (d.beat === 'title') return `<div class="frame t-${d.tier}" style="${pad};justify-content:center">
+      <div class="card" style="padding:56px 54px 62px"><span class="stamp">${esc(d.tier)}</span>
+      <h1 class="disp" data-fit style="font-size:110px;margin-top:34px">${esc(d.title)}</h1></div></div>`;
+    if (d.beat === 'steps') return `<div class="frame t-${d.tier}" style="${pad};justify-content:center">
+      <span class="mono" style="font-size:30px;color:var(--ink-soft)">${esc(d.title)}</span>
+      <div style="margin-top:30px">${numbered(d.steps ?? [], 62)}</div></div>`;
+    return `<div class="frame t-${d.tier}" style="${pad};justify-content:center">
+      <div class="card" style="padding:60px 54px"><h1 class="disp" data-fit style="font-size:100px">${esc(d.endLine)}</h1>
+      <p style="font-size:44px;line-height:1.3;margin-top:34px;color:var(--ink-soft)">Full how-to at casuallygenerous.com. Link in bio.</p></div>
+      <div class="foot" style="margin-top:70px;padding-top:0"><b>CasuallyGenerous</b><span></span></div></div>`;
+  },
+
   // ---------- Story frames 1080×1920 (content kept clear of the top/bottom app UI) ----------
   story: d => `<div class="frame t-${d.tier ?? 'Spontaneous'}" style="padding:300px 90px 380px">
     <div style="display:flex;justify-content:space-between"><span class="stamp">${esc(d.stamp)}</span><span class="pager">${esc(d.page ?? '')}</span></div>
@@ -155,6 +191,17 @@ export const templates = {
     </div></div>`,
 };
 
+
+// Shared by the daily templates
+const numbered = (steps, size) => steps.map((st, i) => `<div style="display:flex;gap:26px;padding:${size * 0.5}px 0;border-top:3px solid var(--ink)">
+      <span class="disp" style="font-size:${size * 1.25}px;line-height:.9;color:var(--tier);min-width:${size * 0.9}px">${i + 1}</span><p data-fit style="font-size:${size}px;line-height:1.25">${esc(st)}</p></div>`).join('');
+const dailyHead = (d, size) => `<h1 class="disp" data-fit style="font-size:${size}px;margin-top:34px;text-shadow:7px 7px 0 var(--tier)">${esc(d.hookLine)}</h1>
+    <p class="mono" style="font-size:28px;margin:24px 0 40px">${esc(d.takesLine)}${d.where ? ` · ${esc(d.where)}` : ''}</p>`;
+const dailyCard = (d, title, step) => `<div class="card" style="margin:auto 0;padding:44px 48px 34px">
+      <span class="stamp">${esc(d.tier)}</span>
+      <h2 class="disp" data-fit style="font-size:${title}px;margin:24px 0 26px">${esc(d.title)}</h2>
+      ${numbered(d.steps ?? [], step)}</div>`;
+
 const TIERS = [
   ['Spontaneous', 'Do it today. Nothing to book, nothing to arrange.'],
   ['Planned', 'Needs a date in the diary and a bit of coordinating.'],
@@ -167,7 +214,7 @@ const ICONS = {
   envelope: '<path d="M12 24h76v52H12zM20 32l30 22 30-22"/>',
 };
 
-export const SIZES = { story: [1080, 1920], cover: [1080, 1920] };
+export const SIZES = { story: [1080, 1920], cover: [1080, 1920], dailyStory: [1080, 1920], reelBeat: [1080, 1920] };
 const sizeOf = kind => SIZES[kind] ?? [1080, 1350];
 
 // Shrinks [data-fit] text until the frame stops overflowing, so long titles never get clipped.
