@@ -9,7 +9,8 @@
     "fetch-activities": "node scripts/fetch-airtable.mjs",
     "social": "node scripts/social/generate.mjs",
     "social:preview": "node scripts/social/preview.mjs",
-    "social:new": "node scripts/social/new.mjs"
+    "social:new": "node scripts/social/new.mjs",
+    "share-image": "node scripts/share-image.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
