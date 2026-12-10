@@ -1,0 +1,326 @@
+---
+// PROTOTYPE (Dec 2026): "Pick something for us" — the filter/recommendation
+// flow as its own page. Three questions (who's with you, budget, time), then
+// one activity at a time: "Not this" / "This one" (buttons, arrow keys or a
+// swipe). "This one" opens a send-it-to-one-person panel.
+//
+// Deliberately cheap: no Firebase writes, no new data, no nav link. It reads
+// activities.json at build time and ships ~3KB of plain JS. Shared links carry
+// ?ref=pick, so scripts/arrival.js attributes any visits they bring.
+// Excluded from the sitemap in astro.config.mjs while it's a test.
+import Base from '../layouts/Base.astro';
+import activities from '../data/activities.json';
+import { resizeImageUrl } from '../lib/pexels.js';
+
+const base = import.meta.env.BASE_URL;
+
+const deck = activities.map((a) => ({
+  slug: a.slug,
+  title: a.title,
+  hook: a.hook,
+  tier: a.tier,
+  time: a.time,
+  timeBucket: a.timeBucket,
+  cost: a.cost,
+  groupSize: a.groupSize,
+  image: a.image ? resizeImageUrl(a.image, 900, 600) : '',
+  url: `${base}${a.slug}.html`,
+}));
+
+const QUESTIONS = [
+  {
+    key: 'who',
+    label: "Who's with you?",
+    options: [
+      ['Solo / Duo', 'Just one other person'],
+      ['Small Group (3-6)', 'A few of us (3-6)'],
+      ['Large Group (7+)', 'A big group (7+)'],
+    ],
+  },
+  {
+    key: 'cost',
+    label: 'What can it cost?',
+    options: [
+      ['free', 'Nothing'],
+      ['under20', 'Under £20 each'],
+      ['any', "Don't mind"],
+    ],
+  },
+  {
+    key: 'time',
+    label: 'How long have you got?',
+    options: [
+      ['0', 'Under 30 min'],
+      ['1', 'Up to 90 min'],
+      ['2', 'A couple of hours'],
+      ['3', 'Half a day'],
+    ],
+  },
+];
+---
+<Base
+  title="Pick something for us · CasuallyGenerous"
+  description="Answer three quick questions and get one small, generous thing to do with the people you're with."
+>
+  <main class="pk wrap">
+    <section class="pk-step" data-pk-questions>
+      <p class="pk-kicker">Three questions, then one idea at a time</p>
+      <h1 class="pk-title">Pick something for us</h1>
+
+      {QUESTIONS.map((q) => (
+        <fieldset class="pk-q" data-q={q.key}>
+          <legend>{q.label}</legend>
+          <div class="pk-opts">
+            {q.options.map(([value, text]) => (
+              <button type="button" class="chip pk-opt" data-value={value} aria-pressed="false">{text}</button>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+
+      <button type="button" class="pk-go" data-pk-go disabled>Show me ideas</button>
+      <p class="pk-count" data-pk-count aria-live="polite"></p>
+    </section>
+
+    <section class="pk-step" data-pk-deck hidden>
+      <div class="pk-deck-head">
+        <button type="button" class="chip" data-pk-back>Change answers</button>
+        <span class="pk-progress" data-pk-progress></span>
+      </div>
+
+      <article class="pk-card card" data-pk-card tabindex="-1">
+        <img class="card-img" data-pk-img alt="" width="900" height="600" />
+        <div class="card-body">
+          <span class="stamp" data-pk-tier></span>
+          <h2 class="pk-card-title" data-pk-card-title></h2>
+          <p data-pk-hook></p>
+          <p class="pk-meta" data-pk-meta></p>
+          <a class="pk-more" data-pk-more>Read how it works</a>
+        </div>
+      </article>
+
+      <div class="pk-actions">
+        <button type="button" class="pk-btn pk-no" data-pk-no>Not this</button>
+        <button type="button" class="pk-btn pk-yes" data-pk-yes>This one</button>
+      </div>
+      <p class="pk-hint">Swipe, or use the arrow keys.</p>
+
+      <div class="pk-empty" data-pk-empty hidden>
+        <h2>That's everything that fits</h2>
+        <p>Loosen one answer and there'll be more.</p>
+        <button type="button" class="chip" data-pk-back>Change answers</button>
+      </div>
+    </section>
+
+    <section class="pk-step pk-send" data-pk-send hidden>
+      <p class="pk-kicker">Nice pick</p>
+      <h2 class="pk-title" data-pk-send-title></h2>
+      <p>Plans happen when they're aimed at one person, not a group chat. Who are you doing this with?</p>
+      <label class="pk-name">
+        <span>Their name (optional)</span>
+        <input type="text" maxlength="40" data-pk-name autocomplete="off" />
+      </label>
+      <div class="pk-actions">
+        <button type="button" class="pk-btn pk-yes" data-pk-share>Send it to them</button>
+        <button type="button" class="pk-btn pk-no" data-pk-keep>Keep looking</button>
+      </div>
+      <p class="pk-copied" data-pk-copied aria-live="polite" hidden>Copied. Paste it wherever you talk to them.</p>
+    </section>
+  </main>
+
+  <script is:inline define:vars={{ deck }}>
+    const TIME_ORDER = ['Under 30 min', '30-90 min', '90-120 min', 'Half-day'];
+    const answers = { who: null, cost: null, time: null };
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => [...document.querySelectorAll(sel)];
+
+    const questions = $('[data-pk-questions]');
+    const deckEl = $('[data-pk-deck]');
+    const sendEl = $('[data-pk-send]');
+    const goBtn = $('[data-pk-go]');
+    const countEl = $('[data-pk-count]');
+    const card = $('[data-pk-card]');
+
+    let queue = [];
+    let index = 0;
+    let picked = null;
+
+    const fits = (a) => {
+      if (answers.who && !a.groupSize.includes(answers.who)) return false;
+      if (answers.cost === 'free' && !a.cost.includes('Free')) return false;
+      if (answers.cost === 'under20' && !a.cost.some((c) => c === 'Free' || c === 'Under £20pp')) return false;
+      if (answers.time !== null && TIME_ORDER.indexOf(a.timeBucket) > Number(answers.time)) return false;
+      return true;
+    };
+
+    const shuffle = (arr) => {
+      const out = [...arr];
+      for (let i = out.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [out[i], out[j]] = [out[j], out[i]];
+      }
+      return out;
+    };
+
+    const updateCount = () => {
+      const ready = Object.values(answers).every((v) => v !== null);
+      goBtn.disabled = !ready;
+      const n = deck.filter(fits).length;
+      countEl.textContent = ready ? `${n} idea${n === 1 ? '' : 's'} fit.` : '';
+    };
+
+    $$('.pk-q').forEach((fs) => {
+      const key = fs.dataset.q;
+      fs.querySelectorAll('.pk-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          fs.querySelectorAll('.pk-opt').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          answers[key] = btn.dataset.value;
+          updateCount();
+        });
+      });
+    });
+
+    const show = (section) => {
+      [questions, deckEl, sendEl].forEach((s) => { s.hidden = s !== section; });
+      window.scrollTo({ top: 0 });
+    };
+
+    const render = () => {
+      const a = queue[index];
+      const empty = !a;
+      $('[data-pk-empty]').hidden = !empty;
+      card.hidden = empty;
+      $('.pk-actions').hidden = empty;
+      $('.pk-hint').hidden = empty;
+      $('[data-pk-progress]').textContent = empty ? '' : `${index + 1} of ${queue.length}`;
+      if (empty) return;
+      card.className = `pk-card card t-${a.tier}`;
+      const img = $('[data-pk-img]');
+      img.src = a.image;
+      img.hidden = !a.image;
+      $('[data-pk-tier]').textContent = a.tier;
+      $('[data-pk-card-title]').textContent = a.title;
+      $('[data-pk-hook]').textContent = a.hook;
+      $('[data-pk-meta]').textContent = `${a.cost.join(' / ')} · ${a.time}`;
+      $('[data-pk-more]').href = a.url;
+    };
+
+    const next = () => { index += 1; render(); };
+    const choose = () => {
+      picked = queue[index];
+      if (!picked) return;
+      $('[data-pk-send-title]').textContent = picked.title;
+      $('[data-pk-copied]').hidden = true;
+      show(sendEl);
+    };
+
+    goBtn.addEventListener('click', () => {
+      queue = shuffle(deck.filter(fits));
+      index = 0;
+      render();
+      show(deckEl);
+      card.focus({ preventScroll: true });
+    });
+    $$('[data-pk-back]').forEach((b) => b.addEventListener('click', () => show(questions)));
+    $('[data-pk-no]').addEventListener('click', next);
+    $('[data-pk-yes]').addEventListener('click', choose);
+    $('[data-pk-keep]').addEventListener('click', () => { show(deckEl); next(); });
+
+    document.addEventListener('keydown', (e) => {
+      if (deckEl.hidden || card.hidden) return;
+      if (e.key === 'ArrowLeft') next();
+      if (e.key === 'ArrowRight') choose();
+    });
+
+    // Minimal swipe: horizontal drag past 80px decides, otherwise snaps back.
+    let startX = null;
+    card.addEventListener('pointerdown', (e) => { startX = e.clientX; });
+    card.addEventListener('pointermove', (e) => {
+      if (startX === null) return;
+      const dx = e.clientX - startX;
+      card.style.transform = `translateX(${dx}px) rotate(${dx / 30}deg)`;
+    });
+    const endSwipe = (e) => {
+      if (startX === null) return;
+      const dx = e.clientX - startX;
+      startX = null;
+      card.style.transform = '';
+      if (dx > 80) choose();
+      else if (dx < -80) next();
+    };
+    card.addEventListener('pointerup', endSwipe);
+    card.addEventListener('pointercancel', () => { startX = null; card.style.transform = ''; });
+
+    $('[data-pk-share]').addEventListener('click', async () => {
+      if (!picked) return;
+      const name = $('[data-pk-name]').value.trim();
+      const link = new URL(picked.url, location.origin);
+      link.searchParams.set('ref', 'pick');
+      const text = `${name ? `Hey ${name}, ` : ''}fancy doing this together? ${picked.title}. ${picked.hook}`;
+      if (navigator.share) {
+        try { await navigator.share({ text, url: link.toString() }); } catch { /* cancelled */ }
+        return;
+      }
+      await navigator.clipboard?.writeText(`${text} ${link}`);
+      $('[data-pk-copied]').hidden = false;
+    });
+  </script>
+</Base>
+
+<style>
+  .pk { max-width: 34rem; padding-top: 2.5rem; padding-bottom: 4rem; }
+  .pk-kicker {
+    font-family: var(--mono);
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 0 0 .4rem;
+  }
+  .pk-title { font-family: var(--display); font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.05; margin: 0 0 1.5rem; }
+  .pk-q { border: 0; padding: 0; margin: 0 0 1.4rem; }
+  .pk-q legend { font-family: var(--display); font-size: 1.15rem; margin-bottom: .6rem; }
+  .pk-opts { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .pk-opt { font-size: .8rem; padding: .6em .85em; }
+
+  .pk-go, .pk-btn {
+    font-family: var(--display);
+    font-size: 1.05rem;
+    padding: .7em 1.2em;
+    border: var(--edge) solid var(--ink);
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .pk-go:hover:not(:disabled), .pk-btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .pk-go:disabled { opacity: .45; cursor: not-allowed; }
+  .pk-go:focus-visible, .pk-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .pk-yes { background: var(--ink); color: var(--paper); }
+  .pk-count { font-family: var(--mono); font-size: .75rem; color: var(--ink-soft); min-height: 1.2em; }
+
+  .pk-deck-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+  .pk-progress { font-family: var(--mono); font-size: .72rem; color: var(--ink-soft); }
+  .pk-card { touch-action: pan-y; user-select: none; cursor: grab; }
+  .pk-card:hover { transform: none; box-shadow: 8px 8px 0 var(--tier); }
+  .pk-card img { pointer-events: none; }
+  .pk-card-title { font-family: var(--display); font-size: 1.4rem; line-height: 1.15; margin: .2rem 0 .5rem; }
+  .pk-meta { font-family: var(--mono); font-size: .72rem; color: var(--ink-soft); margin: .25rem 0 .75rem; }
+  .pk-more { font-family: var(--mono); font-size: .75rem; }
+  .pk-actions { display: flex; gap: 1rem; margin-top: 1.75rem; }
+  .pk-actions .pk-btn { flex: 1; }
+  .pk-hint { font-family: var(--mono); font-size: .68rem; color: var(--ink-soft); text-align: center; }
+  .pk-empty { text-align: center; padding: 2rem 0; }
+  .pk-empty h2 { font-family: var(--display); }
+
+  .pk-name { display: grid; gap: .35rem; margin-top: 1rem; }
+  .pk-name span { font-family: var(--mono); font-size: .72rem; color: var(--ink-soft); }
+  .pk-name input {
+    font: inherit;
+    padding: .55em .7em;
+    border: var(--edge) solid var(--ink);
+    background: var(--card);
+  }
+  .pk-copied { font-family: var(--mono); font-size: .75rem; }
+</style>
