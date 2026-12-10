@@ -6,7 +6,7 @@ const SITE = 'https://casuallygenerous.com';
 
 // Pages that shouldn't be indexed: redirect stubs, the signed-in profile
 // page, and the 404.
-const EXCLUDED = [/\/go\//, /\/profile/, /\/404/];
+const EXCLUDED = [/\/go\//, /\/profile/, /\/404/, /\/pick/];
 
 export default defineConfig({
   site: SITE,
