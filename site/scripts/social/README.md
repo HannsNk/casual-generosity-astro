@@ -38,6 +38,20 @@ npm run social:new -- roundup slug-one,slug-two,slug-three 2026-12-05 --name=col
 
 Every post also has `date`, `time` and `label` (used in the schedule). It can also have `tags` (extra hashtags; `#CasuallyGenerous` is always added unless the caption already has it). `tier` is `Spontaneous`, `Planned` or `Committed`, and it sets the colour.
 
+## Music carousels (cheap "reels") and TikTok photo mode
+
+Instagram lets you add a song to a photo carousel in the app, and a carousel with music can be shown in the Reels viewer to people who don't follow you. Music can't be added to a carousel that contains a video. TikTok photo mode takes the same images.
+
+```sh
+npm run social -- --posts=scripts/social/drafts --tall    # renders 4:5 slides + 9:16 copies in <folder>/tall/
+```
+
+`--tall` works with any post. It writes a second set of PNGs to `tall/`: the 4:5 slide centred on a 1080×1920 paper canvas (the cover fills the whole canvas with the tier colour). Use the 4:5 set for Instagram and the `tall/` set for TikTok.
+
+Keep music carousels short: 5 to 7 slides, one short sentence per item. Add the song in the app when posting. Third-party schedulers can't attach library music.
+
+`drafts/` holds posts that aren't scheduled, so they stay out of `social-out/schedule.md`.
+
 ## Images
 
 `image` can be either:

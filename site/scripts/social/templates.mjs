@@ -175,9 +175,19 @@ const FIT = `<script>window.__fit=()=>{const f=document.querySelector('.frame');
 for(let i=0;i<30&&f.scrollHeight>f.clientHeight+1;i++)els.forEach(e=>{e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*0.96)+'px'})};
 document.fonts.ready.then(()=>window.__fit())</script>`;
 
-export function page(kind, data, fonts) {
+// tall: put a 4:5 slide in the middle of a 9:16 paper canvas (TikTok photo mode, Reels viewer), so nothing gets cropped.
+export const TALL = [1080, 1920];
+export const isTall = (kind, tall) => tall && !SIZES[kind];
+
+export function page(kind, data, fonts, { tall = false } = {}) {
   const ff = `@font-face{font-family:Bri;src:url(${fonts.bri})}
 @font-face{font-family:News;src:url(${fonts.news})}@font-face{font-family:News;font-style:italic;src:url(${fonts.newsItalic})}
 @font-face{font-family:Mono;src:url(${fonts.mono})}@font-face{font-family:Mono;font-weight:700;src:url(${fonts.monoBold})}`;
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${ff}${TOKENS}</style></head><body style="width:${sizeOf(kind)[0]}px;height:${sizeOf(kind)[1]}px">${templates[kind](data)}${FIT}</body></html>`;
+  const [w, h] = sizeOf(kind);
+  const body = templates[kind](data);
+  if (isTall(kind, tall)) {
+    return `<!doctype html><html><head><meta charset="utf-8"><style>${ff}${TOKENS}</style></head><body class="t-${data.tier ?? ''}" style="width:${TALL[0]}px;height:${TALL[1]}px${kind === 'hook' ? ';background:var(--tier)' : ''}">`
+      + `<div style="position:absolute;left:0;top:${(TALL[1] - h) / 2}px;width:${w}px;height:${h}px">${body}</div>${FIT}</body></html>`;
+  }
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${ff}${TOKENS}</style></head><body style="width:${w}px;height:${h}px">${body}${FIT}</body></html>`;
 }
