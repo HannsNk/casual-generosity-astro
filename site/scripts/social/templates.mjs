@@ -79,6 +79,18 @@ export const templates = {
         : `<p data-fit style="font-size:42px;line-height:1.32;color:var(--ink-soft)">${esc(d.text)}</p>`}
     </div>${foot(d.footRight ?? 'Save it for later').replace('class="foot"', 'class="foot" style="margin-top:0;padding-top:0"')}</div>`,
 
+  // A list item with a photo (set `image` on the item): the photo sits in the card, caption below it, never on top.
+  photoItem: d => `<div class="frame t-${d.tier}">
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:40px"><span class="mono" style="font-size:26px;color:var(--ink-soft)">${esc(d.list)}</span>${pager(d.page)}</div>
+    <div class="card" style="margin:auto 0 50px">
+      <div class="photo"><span>PHOTO · 3:2</span>${d.image ? `<img src="${esc(d.image)}" style="object-position:${esc(d.imagePosition ?? 'center')}" onerror="this.remove()">` : ''}</div>
+      <div style="padding:40px 48px 46px">
+        <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><span class="stamp">${esc(d.stamp ?? d.tier)}</span>${d.label ? `<span class="mono" style="font-size:24px;color:var(--ink-soft)">${esc(d.label)}</span>` : ''}</div>
+        <h1 class="disp" data-fit style="font-size:76px;margin:26px 0 20px">${esc(d.title)}</h1>
+        <p data-fit style="font-size:38px;line-height:1.3;color:var(--ink-soft)">${esc(d.text)}</p>
+      </div>
+    </div>${foot(d.footRight ?? 'Save it for later').replace('class="foot"', 'class="foot" style="margin-top:0;padding-top:0"')}</div>`,
+
   // Takes a plan people already have (x) and adds one generous thing to it (y)
   instead: d => `<div class="frame t-${d.tier}">
     <span class="mono" style="font-size:28px;color:var(--ink-soft)">Your plan</span>

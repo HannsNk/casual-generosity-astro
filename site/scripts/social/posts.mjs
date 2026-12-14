@@ -75,7 +75,7 @@ export function slidesFor(p, local) {
     const items = p.items ?? [], n = items.length + 2, pg = i => `${i}/${n}`;
     return [
       ['hook', { tier: p.tier, kicker: p.kicker, text: p.headline }],
-      ...items.map((it, i) => ['listItem', { list: p.list, footRight: p.itemFoot, big: it.big ?? i + 1, ...it, tier: it.tier ?? p.tier, page: pg(i + 2) }]),
+      ...items.map((it, i) => [it.image ? 'photoItem' : 'listItem', { list: p.list, footRight: p.itemFoot, big: it.big ?? i + 1, ...it, image: imageSrc(it.image, local), tier: it.tier ?? p.tier, page: pg(i + 2) }]),
       ['cta', { tier: p.tier, ...(p.cta ?? {}), page: pg(n) }],
     ];
   }
